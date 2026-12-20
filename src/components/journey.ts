@@ -6,7 +6,8 @@ function ramp(value: number, start = 0, end = 1) {
 }
 
 export function journey(dive: HTMLElement, work: HTMLElement, footer: HTMLElement) {
-  const hero = dive.querySelector('header')!;
+  const title = dive.querySelector<HTMLElement>('header .intro')!;
+  const actions = dive.querySelector<HTMLElement>('header aside');
   const sky = dive.querySelector<HTMLElement>('.hero-background')!;
   const rows = Array.from(work.querySelectorAll<HTMLElement>('.project'));
   const list = work.querySelector<HTMLElement>('.list')!;
@@ -27,7 +28,9 @@ export function journey(dive: HTMLElement, work: HTMLElement, footer: HTMLElemen
     const exit = reduced ? 0 : ramp(descent, 0, .42);
     if (exit !== lastHero) {
       lastHero = exit;
-      hero.style.setProperty('--departure', String(exit));
+      title.style.translate = `0 ${-7 * exit}svh`;
+      title.style.scale = String(1 - .065 * exit);
+      if (actions) actions.style.translate = `0 ${10 * exit}svh`;
     }
 
     const travel = reduced ? 1 : Math.min(1, Math.max(0, pastStudio / height));

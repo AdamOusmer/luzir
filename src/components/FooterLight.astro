@@ -71,10 +71,20 @@ const near = 'M -60 718 C 480 653 843 539 1084 451 C 1301 372 1413 388 1500 428'
       scale: calc(1 + .2 * (1 - var(--landing, 1)));
       translate: 0 calc(8% * (1 - var(--landing, 1)));
     }
-    svg { animation: swell 16s ease-in-out infinite alternate; }
+    svg { animation: swell 16s ease-in-out infinite alternate paused; }
+    .visible svg { animation-play-state: running; }
     @keyframes swell {
       from { transform: translate3d(0, -2%, 0); }
       to { transform: translate3d(0, 0, 0); }
     }
   }
 </style>
+
+<script>
+  const folds = document.querySelector('.folds');
+  if (folds) {
+    new IntersectionObserver(([entry]) => {
+      folds.classList.toggle('visible', entry.isIntersecting);
+    }).observe(folds);
+  }
+</script>

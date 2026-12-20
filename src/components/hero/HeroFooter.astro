@@ -23,7 +23,7 @@ import HeroActions from './HeroActions.astro';
     font-size: clamp(12px, 1vw, 15px);
   }
   @media (prefers-reduced-motion: no-preference) {
-    aside { translate: 0 calc(10svh * var(--departure, 0)); }
+    aside { will-change: translate; }
   }
   .dive-link { justify-self: end; }
   span, .dive-link { display: flex; gap: .6em; align-items: center; color: white; text-decoration: none; min-height: 36px; text-shadow: 0 1px 6px #0008; }
