@@ -33,6 +33,11 @@ import portrait from '../assets/adam-portrait-black.png';
     color: #ffffffbd;
     letter-spacing: normal;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    figure { --arrival: clamp(0, (1 - var(--studio-progress, 1)) / .28, 1); }
+    img { translate: 0 calc(14px * var(--arrival)); }
+    figcaption { translate: 0 calc(22px * var(--arrival)); }
+  }
   @media (max-aspect-ratio: 1/1) {
     figure { justify-content: center; gap: 10px; }
     img { width: min(11svh, 72px); }

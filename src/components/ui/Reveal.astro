@@ -1,0 +1,38 @@
+<script>
+  import { animate } from 'motion/mini';
+
+  // Play once per group. Keep document layout and Lenis targets stable.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const entrances = [
+    ['header aside', ':scope > *'],
+    ['#work .gallery', 'h2'],
+    ['#contact .contact', 'p, .control'],
+    ['#contact .end', 'nav > div, .baseline'],
+  ] as const;
+
+  for (const [selector, items] of entrances) {
+    const group = document.querySelector<HTMLElement>(selector);
+    if (!group || reduced.matches) continue;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (reduced.matches) return;
+      group.querySelectorAll<HTMLElement>(items).forEach((item, index) => {
+        const entrance = animate(item, {
+          transform: ['translateY(20px)', 'translateY(0px)'],
+          opacity: [0, 1],
+        }, {
+          delay: index * .075,
+          duration: .72,
+          ease: [.19, .8, .19, 1],
+        });
+        // Release the inline end state once the entrance is complete.
+        entrance.then(() => {
+          item.style.removeProperty('opacity');
+          item.style.removeProperty('transform');
+        });
+      });
+    }, { rootMargin: '0px 0px -12px 0px' });
+    observer.observe(group);
+  }
+</script>

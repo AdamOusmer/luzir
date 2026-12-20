@@ -90,6 +90,16 @@ import LightField from './hero/LightField.astro';
     --studio-title-width: min(76vw, 70svh, 56rem);
     margin-top: min(10svh, 88px);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .closing {
+      translate: 0 calc(10svh * (1 - var(--landing, 1)));
+      scale: calc(.85 + .15 * var(--landing, 1));
+    }
+    .sky :global(canvas) {
+      transform-origin: center 66%;
+      scale: calc(1 + .22 * (1 - var(--landing, 1)));
+    }
+  }
   .contact {
     grid-row: 3;
     place-self: center;

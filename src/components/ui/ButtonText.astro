@@ -1,38 +1,71 @@
-<span class="button-text"><slot /></span>
+<span class="button-text"><span class="source"><slot /></span></span>
+
 <style>
-  .button-text { display: block; }
-</style>
-<script>
-  import { animate } from 'motion/mini';
-
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const text of document.querySelectorAll<HTMLElement>('.button-text')) {
-    const control = text.closest<HTMLElement>('a, button')!;
-    let hover = false;
-    let pressed = false;
-
-    function update() {
-      if (reduced.matches || control.matches(':disabled')) {
-        text.style.removeProperty('transform');
-        return;
-      }
-      const lifted = hover || control.matches(':focus-visible');
-      const transform = pressed ? 'translateY(1px) scale(.96)'
-        : lifted ? 'translateY(-1.5px) scale(1.035)' : 'translateY(0px) scale(1)';
-      animate(text, { transform }, { duration: pressed ? .12 : .32, ease: [.2,.8,.2,1] });
+  .button-text {
+    display: block;
+    position: relative;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .button-text.ready {
+      overflow: clip;
+      padding-block: .08em;
+      margin-block: -.08em;
     }
+    .ready .source {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+    .button-text :global(.roll) {
+      display: inline-block;
+      position: relative;
+      vertical-align: top;
+      white-space: pre;
+      user-select: none;
+      transition: transform .56s cubic-bezier(.72,0,.17,1) var(--delay, 0ms);
+    }
+    .button-text :global(.roll > span) {
+      position: absolute;
+      inset-inline-start: 0;
+      top: calc(-1 * var(--travel-y, 123%));
+    }
+    :global(.quiet) .button-text { --travel-y: -123%; }
+    :global(:is(a,button):focus-visible) .button-text :global(.roll) {
+      transform: translateY(var(--travel-y, 123%));
+    }
+    @media (hover: hover) {
+      :global(:is(a,button):not(:disabled):hover) .button-text :global(.roll) {
+        transform: translateY(var(--travel-y, 123%));
+      }
+    }
+    .button-text { transition: translate .22s ease; }
+    :global(:is(a,button):not(:disabled):active) .button-text { translate: 0 1px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .button-text :global(.roll) { display: none; }
+  }
+</style>
 
-    control.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse') { hover = true; update(); }
+<script>
+  // Keep a single intact accessible label. Only the decorative layer moves.
+  const segments = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  for (const label of document.querySelectorAll<HTMLElement>('.button-text')) {
+    const text = label.textContent?.trim();
+    if (!text || label.classList.contains('ready')) continue;
+    const parts = label.closest('.quiet')
+      ? Array.from(segments.segment(text), part => part.segment)
+      : [text];
+    const stagger = Math.min(15, 125 / parts.length);
+    parts.forEach((part, index) => {
+      const roll = document.createElement('span');
+      roll.className = 'roll';
+      roll.setAttribute('aria-hidden', 'true');
+      const copy = document.createElement('span');
+      copy.textContent = part;
+      roll.style.setProperty('--delay', index * stagger + 'ms');
+      roll.append(part, copy);
+      label.append(roll);
     });
-    control.addEventListener('pointerdown', event => {
-      if (event.button === 0) { pressed = true; update(); }
-    });
-    const release = () => { pressed = false; update(); };
-    control.addEventListener('pointerup', release);
-    control.addEventListener('pointercancel', release);
-    control.addEventListener('pointerleave', () => { hover = pressed = false; update(); });
-    control.addEventListener('focus', update);
-    control.addEventListener('blur', release);
+    label.classList.add('ready');
   }
 </script>
