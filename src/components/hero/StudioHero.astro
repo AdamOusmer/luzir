@@ -25,6 +25,16 @@ const { preview, compareFonts } = Astro.props;
     font-family: var(--font-studio);
     color: white;
   }
+  /* Fade the shade with the header on a single composited layer. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 80% 0 0;
+      pointer-events: none;
+      background: linear-gradient(transparent, #0b04134d);
+    }
+  }
   .intro {
     position: absolute;
     inset: 30.5svh 0 auto;
@@ -32,8 +42,7 @@ const { preview, compareFonts } = Astro.props;
   }
   @media (prefers-reduced-motion: no-preference) {
     .intro {
-      translate: 0 calc(-7svh * var(--departure, 0));
-      scale: calc(1 - .065 * var(--departure, 0));
+      will-change: translate, scale;
       animation: focus-title 1.55s cubic-bezier(.18,.75,.18,1) backwards;
     }
     @keyframes focus-title {

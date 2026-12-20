@@ -258,9 +258,7 @@ vec3 landscape(vec2 p, float extent) {
   vec2 farRim = turnRim(vec2(.43-x,y-.238),vec2(.195,.175),1./(.59*.59));
   float farDistance = x > .43 ? back-y : farRim.x;
   float farPath = x > .43 ? 1.-x : .57+.28*farRim.y;
-  float upperMist = smoke(air*vec2(1.48,2.16)+vec2(.87,2.81),.78);
   vec2 upperGap = (vec2(x,y)-vec2(.283,.34))/vec2(.137,.122);
-  upperMist = wisps(upperMist,upperGap,2.7,.74);
   float upperMask = exp(-dot(upperGap,upperGap));
   color += rimLight(farDistance,farPath,-.06,x)*.72*(1.-.92*upperMask);
 
@@ -289,14 +287,21 @@ vec3 landscape(vec2 p, float extent) {
   vec2 corner = max(vec2(x-shoulder,turnY-y),0.);
   float separation = x < shoulder ? crest-y
     : .20*(length(corner/vec2(tip-shoulder,.205))-1.);
-  vec3 upperFog = pocket(color,upperGap,separation,upperMist,vec3(1.,.76,.72));
-  color = mix(upperFog,color,.62*glow(x-.235,.048));
+  // Outside a fold the pocket contributes less than one display level.
+  // Skip its noise octaves entirely, including where the next face covers it.
+  float middleMask = smoothstep(-aa,aa,min(tip-x,y-crest));
+  if (upperMask > .001 && middleMask < 1.) {
+    vec2 upperAir = vec2(air.x,backDrop-pixelY);
+    float upperMist = smoke(upperAir*vec2(1.48,2.16)+vec2(.87,2.81),.78);
+    upperMist = wisps(upperMist,upperGap,2.7,.74);
+    vec3 upperFog = pocket(color,upperGap,separation,upperMist,vec3(1.,.76,.72));
+    color = mix(upperFog,color,.62*glow(x-.235,.048));
+  }
   color = wallLight(color,x-.235,pixelY-backDrop-.238,peach);
   // Let a thin veil spill across the wall below its bright lip.
   float spill = smoothstep(.238,.38,pixelY-backDrop)*glow(x-.235,.071);
   color = mix(color,cloud,spill*bankWeight*(.22+.22*roll));
   color = shadow(color,separation,smoothstep(.18,.42,x)*.72);
-  float middleMask = smoothstep(-aa,aa,min(tip-x,y-crest));
   color = mix(color,middle,middleMask);
   color = joinLight(color,separation,upperMask,vec3(1.,.79,.84));
   vec2 bend = turnRim(vec2(x-shoulder,y-turnY),vec2(tip-shoulder,.205),
@@ -304,11 +309,13 @@ vec3 landscape(vec2 p, float extent) {
   float midDistance = x < shoulder ? crest-y : bend.x;
   float midPath = x < shoulder ? x : shoulder+.266*bend.y;
 
-  float mistFront = smoke(air*vec2(1.1,1.7)+vec2(5.,.3),1.);
-  mistFront = wisps(mistFront,(vec2(x,y)-vec2(.35,.785))/vec2(.225,.19),4.1,.93);
-  float rise = y+.19*mistFront-.73-.12*glow(x,.24);
-  float cover = smoothstep(-.085,.17,rise)*glow(x-.34,.28);
-  color = mix(color,mistTint,cover*(.45+.5*mistFront)*glow(y-.72,.23));
+  if (y > .455) {
+    float mistFront = smoke(air*vec2(1.1,1.7)+vec2(5.,.3),1.);
+    mistFront = wisps(mistFront,(vec2(x,y)-vec2(.35,.785))/vec2(.225,.19),4.1,.93);
+    float rise = y+.19*mistFront-.73-.12*glow(x,.24);
+    float cover = smoothstep(-.085,.17,rise)*glow(x-.34,.28);
+    color = mix(color,mistTint,cover*(.45+.5*mistFront)*glow(y-.72,.23));
+  }
 
   vec2 lowerGap = (vec2(x,y)-vec2(.707,.625))/vec2(.126,.164);
   float lowerMask = exp(-dot(lowerGap,lowerGap));
@@ -322,10 +329,12 @@ vec3 landscape(vec2 p, float extent) {
   float slope = (.64/.72)*6.*t*(1.-t);
   float d = (y-edge)*inversesqrt(1.+slope*slope);
   float overlap = glow(x-.67,.21);
-  float lowerMist = smoke(air*vec2(1.72,2.12)+vec2(2.17,.63),.95);
-  lowerMist = wisps(lowerMist,lowerGap*vec2(-1.,1.),6.4,.86);
-  vec3 lowerFog = pocket(color,lowerGap,d,lowerMist,vec3(.82,.78,1.));
-  color = mix(lowerFog,color,.62*glow(x-tip,.048));
+  if (lowerMask > .001 && d < aa) {
+    float lowerMist = smoke(air*vec2(1.72,2.12)+vec2(2.17,.63),.95);
+    lowerMist = wisps(lowerMist,lowerGap*vec2(-1.,1.),6.4,.86);
+    vec3 lowerFog = pocket(color,lowerGap,d,lowerMist,vec3(.82,.78,1.));
+    color = mix(lowerFog,color,.62*glow(x-tip,.048));
+  }
   color = wallLight(color,tip-x,pixelY-middleDrop-turnY,peach);
   color = shadow(color,d,smoothstep(.34,.58,x)*(.36+.36*overlap));
   vec3 bounce = mix(bounceLeft,bounceRight,smoothstep(.56,.92,x));
@@ -338,8 +347,10 @@ vec3 landscape(vec2 p, float extent) {
   color = mix(color,nearFace,frontMask);
   air.y = -y;
   color = joinLight(color,-d,lowerMask,vec3(.70,.82,1.));
-  float vapor = smoke(air+vec2(1.7,4.6),1.12);
-  color += vaporTint*vapor*smoothstep(.68,1.,y);
+  if (y > .68) {
+    float vapor = smoke(air+vec2(1.7,4.6),1.12);
+    color += vaporTint*vapor*smoothstep(.68,1.,y);
+  }
   float nearPath = (x-.425)/.575;
   color += rimLight(-d,nearPath,-.705,x)*smoothstep(.34,.425,x)*.78;
   return color;
@@ -369,6 +380,8 @@ vec3 studioLight(vec2 uv, vec3 skyColor) {
   float emerge = smoothstep(.22,.65,journey);
   float x = uv.x-.5;
   float edge = smoothstep(.08,.53,abs(x));
+  vec3 col = skyColor * (1. - emerge*(.32-.22*edge));
+  if (edge == 0.) return col;
   float t = time*.075;
 
   // Keep the light in the haze beside the type. The centre stays calm.
@@ -383,8 +396,7 @@ vec3 studioLight(vec2 uv, vec3 skyColor) {
   float nearMist = noise(flow*vec2(.86,1.52) + vec2(seed,-.078*time));
   float farMist = noise(mix(local,flow,.48)*1.12 + vec2(-seed,-.046*time));
   float folds = (mix(nearMist,farMist,.4)-.5)*exp(-dot(local,local)*.64);
-  float dust = motes(uv, 10., time*.006 + .18, 13.);
-  vec3 col = skyColor * (1. - emerge*(.32-.22*edge));
+  float dust = emerge > 0. ? motes(uv, 10., time*.006 + .18, 13.) : 0.;
   col += mistOpacity*edge*(mix(tint,vec3(1.),.55)*folds*.125 + tint*.15*veil);
   return col + emerge*tint*edge*.28*dust;
 }

@@ -168,8 +168,17 @@ export function setupNav(nav: HTMLElement) {
   }, options);
   // Track distance from the last turning point so tiny trackpad
   // corrections do not repeatedly open and close the navigation.
+  // Avoid forcing layout after the scene has written its scroll transforms.
+  let limit = 0;
+  function measureLimit() {
+    limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+  }
+  const bounds = new ResizeObserver(measureLimit);
+  bounds.observe(document.body);
+  window.addEventListener('resize', measureLimit, options);
+  measureLimit();
   function scroll() {
-    const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight-innerHeight));
+    const y = Math.max(0, Math.min(scrollY, limit));
     if (docked) {
       anchor = Math.max(anchor, y);
       if (y > 0 && anchor-y < 8) return;
@@ -195,6 +204,7 @@ export function setupNav(nav: HTMLElement) {
     events.abort();
     cancelAnimationFrame(frame);
     size.disconnect();
+    bounds.disconnect();
     window.removeEventListener('scroll', scroll);
     reduced.removeEventListener('change', motion);
   }, { once: true });

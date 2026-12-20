@@ -62,7 +62,7 @@ export function illuminate(canvas: HTMLCanvasElement) {
   let frame = 0;
   let elapsed = 0;
   let last = 0;
-  let visible = true;
+  let visible = false;
   let hold = false;
   const due = frameBudget();
 
@@ -70,7 +70,7 @@ export function illuminate(canvas: HTMLCanvasElement) {
     const scroll = dive && !motion.matches ? (dive.progress ?? 0) : 0;
     // Leave the mist in place after the last island clears.
     const value = studio ? Math.min(scroll, .54) : scroll;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || !width) return;
     if (value >= surfaceEnd) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       return;
@@ -94,28 +94,46 @@ export function illuminate(canvas: HTMLCanvasElement) {
   }
 
   const viewportHeight = gl.getUniformLocation(program, 'viewportHeight');
-  const resize = new ResizeObserver(() => {
+  // The light field is soft. Text and the logo stay at full device resolution.
+  // Keep the drawing buffer stable as the mobile browser bars slide in and out.
+  const touch = matchMedia('(pointer: coarse)');
+  let width = 0, height = 0;
+  let resizeTimer = 0;
+  function fit() {
     const { clientWidth: w, clientHeight: h } = canvas;
-    const scale = Math.min(devicePixelRatio, Math.sqrt((atmosphere ? 320000 : 1100000) / (w * h)));
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(size, canvas.width, canvas.height);
+    if (!w || !h || (w === width && h === height)) return;
+    width = w;
+    height = h;
+    const budget = atmosphere ? 320_000 : touch.matches ? 420_000 : 1_100_000;
+    const scale = Math.min(devicePixelRatio, Math.sqrt(budget / (w * h)));
+    const bufferWidth = Math.round(w * scale);
+    const bufferHeight = Math.round(h * scale);
+    if (canvas.width !== bufferWidth) canvas.width = bufferWidth;
+    if (canvas.height !== bufferHeight) canvas.height = bufferHeight;
+    gl.viewport(0, 0, bufferWidth, bufferHeight);
+    gl.uniform2f(size, bufferWidth, bufferHeight);
     gl.uniform1f(viewportHeight, h);
     refresh();
+  }
+  const resize = new ResizeObserver(([entry]) => {
+    clearTimeout(resizeTimer);
+    if (touch.matches && width && Math.round(entry.contentRect.width) === width) {
+      resizeTimer = window.setTimeout(fit, 140);
+    } else fit();
   });
   resize.observe(canvas);
   const visibility = new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio > .001;
+    visible = entry.isIntersecting;
     refresh();
-  }, {threshold: .001});
-  if (!atmosphere) visibility.observe(canvas);
+  }, { rootMargin: atmosphere ? '95% 0px' : '0px' });
+  visibility.observe(canvas);
 
   // Leave the last sky frame behind the gallery instead of shading it twice
   // during the footer transition. The gallery remains pinned under the footer.
   const gallery = studio && dive.querySelector('#work');
   const resting = gallery ? new IntersectionObserver(([entry]) => {
-    hold = entry.intersectionRatio > 0;
+    if (hold === entry.isIntersecting) return;
+    hold = entry.isIntersecting;
     refresh();
   }, {rootMargin: '0px 0px -40px 0px', threshold: 0}) : null;
   if (gallery) resting?.observe(gallery);
@@ -127,6 +145,7 @@ export function illuminate(canvas: HTMLCanvasElement) {
     event.preventDefault();
     cancelAnimationFrame(frame);
     if (import.meta.env.DEV) canvas.removeEventListener('palettechange', onPalette);
+    clearTimeout(resizeTimer);
     resize.disconnect();
     visibility.disconnect();
     resting?.disconnect();
