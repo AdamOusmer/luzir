@@ -30,6 +30,16 @@ const { preview, compareFonts } = Astro.props;
     inset: 30.5svh 0 auto;
     transform: translateY(-50%);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .intro {
+      translate: 0 calc(-7svh * var(--departure, 0));
+      scale: calc(1 - .065 * var(--departure, 0));
+      animation: focus-title 1.55s cubic-bezier(.18,.75,.18,1) backwards;
+    }
+    @keyframes focus-title {
+      from { transform: translateY(-43%) scale(.95); }
+    }
+  }
   @media (max-aspect-ratio: 1/1) {
     header { --studio-title-width: min(77vw, 57svh); }
     .intro { top: 35svh; }

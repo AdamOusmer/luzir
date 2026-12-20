@@ -69,6 +69,7 @@ import StudioIntro from './StudioIntro.astro';
 <script>
   import { waterStart, surfaceEnd } from './scene';
   import Lenis from 'lenis';
+  import { journey } from './journey';
 
   // Lenis only schedules animation frames while easing. Keep touch native.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -111,6 +112,7 @@ import StudioIntro from './StudioIntro.astro';
   const hero = viewport.querySelector('header')!;
   const intro = viewport.querySelector('section')!;
   const work = document.getElementById('work')!;
+  const motion = journey(dive, work, document.getElementById('contact')!);
   let start = 0;
   let distance = 0;
   let workStart = 0;
@@ -119,6 +121,7 @@ import StudioIntro from './StudioIntro.astro';
     const value = distance > 0 ? Math.min(1, Math.max(0, (scrollY - start) / distance)) : 0;
     // About moves at the same speed as the incoming gallery.
     const exit = Math.min(innerHeight, Math.max(0, scrollY - start - distance));
+    motion.update(scrollY, value, exit, reduced.matches);
     if (exit !== lastExit) {
       intro.style.transform = !reduced.matches && exit ? `translateY(-${exit}px)` : '';
       lastExit = exit;
@@ -148,6 +151,7 @@ import StudioIntro from './StudioIntro.astro';
     start = scrollY + bounds.top;
     distance = descent.offsetHeight;
     workStart = start + distance + viewport.getBoundingClientRect().height;
+    motion.measure();
     // On short screens show the final row before holding the gallery in place.
     work.style.setProperty('--work-top', Math.min(0, innerHeight - work.offsetHeight) + 'px');
     update();

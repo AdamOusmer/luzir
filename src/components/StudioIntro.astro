@@ -47,6 +47,12 @@ import StudioByline from './StudioByline.astro';
       opacity: var(--studio-visibility, 0);
       --progress: var(--studio-progress, 0);
     }
+    h2 {
+      translate: 0 calc(5svh * (1 - var(--unfold, 1)));
+      transform-origin: left center;
+      scale: calc(.94 + .06 * var(--unfold, 1));
+    }
+    p { translate: 0 calc(6svh * (1 - var(--progress))); }
     @supports (background-clip: text) {
       h2 {
         /* The expanding arc starts at the wing facing the headline. */

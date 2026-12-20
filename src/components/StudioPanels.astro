@@ -51,6 +51,17 @@ const panels = [
   h3 { margin: 0; font-weight: 400; letter-spacing: -.02em; }
   p { color: #fffe; margin: 5px 0 0; font-weight: 400; }
   footer { margin-top: 10px; }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: surface .44s cubic-bezier(.2,.8,.17,1); }
+    dialog[open]::backdrop { animation: dim .32s ease-out; }
+    dialog[open] section { animation: surface .5s cubic-bezier(.2,.8,.17,1) .075s backwards; }
+    dialog[open] section:nth-of-type(2) { animation-delay: .13s; }
+    dialog[open] section:nth-of-type(3) { animation-delay: .185s; }
+    button { transition: rotate .4s cubic-bezier(.25,.8,.2,1), background .3s; }
+    button:is(:hover, :focus-visible) { rotate: 90deg; background: #fff4; }
+    @keyframes surface { from { opacity: 0; transform: translateY(18px); } }
+    @keyframes dim { from { opacity: 0; } }
+  }
 </style>
 
 <script>

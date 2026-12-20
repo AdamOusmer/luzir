@@ -17,7 +17,7 @@ const Tag = attributes.href === undefined ? 'button' : 'a';
   {(variant === 'glass' || variant === 'tinted') && <ActionGlass />}
   {variant === 'pearl' && <PearlLight />}
   <span class="label">
-    {variant === 'pearl' || variant === 'quiet' ? <slot /> : <ButtonText><slot /></ButtonText>}
+    <ButtonText><slot /></ButtonText>
   </span>
 </Tag>
 

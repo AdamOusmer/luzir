@@ -15,6 +15,14 @@ import LightField from './LightField.astro';
       radial-gradient(ellipse at 75% 37%, #6ce6e2, #11787b88 25%, transparent 50%),
       linear-gradient(155deg, #210e18, #3c4a4e 48%, #3a1824 80%);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-background :global(canvas) {
+      transform-origin: 63% 79%;
+      scale: calc(1 + .16 * var(--drift, 0));
+      animation: settle 2.6s cubic-bezier(.16,.74,.2,1) backwards;
+    }
+    @keyframes settle { from { transform: scale(1.085); } }
+  }
   .hero-background:global(.rendering) { background: transparent; }
   .hero-background:not(:global(.rendering)) { opacity: var(--surface, 1); }
 </style>
