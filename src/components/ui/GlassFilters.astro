@@ -1,0 +1,14 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<defs>
+  <filter id={id+"-lens"} x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage result="lens" width="100%" height="100%" preserveAspectRatio="none" />
+    <feDisplacementMap in="SourceGraphic" in2="lens" scale="14" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+  <filter id={id+"-highlight"} x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage width="100%" height="100%" preserveAspectRatio="none" />
+    <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1 0 -.502" />
+  </filter>
+</defs>

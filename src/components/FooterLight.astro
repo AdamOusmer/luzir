@@ -1,0 +1,75 @@
+---
+/* The two islands meet just below the wordmark. Each rim and its bloom
+   follow the same curve so the highlights stay attached at any aspect ratio. */
+const far = 'M -60 420 C 250 425 590 719 1220 555 Q 1440 498 1500 475';
+const near = 'M -60 718 C 480 653 843 539 1084 451 C 1301 372 1413 388 1500 428';
+---
+
+<div class="folds" aria-hidden="true">
+<svg viewBox="0 0 1440 1000" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="far-face" x2="0" y2="1">
+      <stop stop-color="#b34662" />
+      <stop offset=".32" stop-color="#582633" />
+      <stop offset=".68" stop-color="#49232f" />
+      <stop offset="1" stop-color="#351d27" />
+    </linearGradient>
+    <linearGradient id="near-face" x2="0" y2="1">
+      <stop stop-color="#308888" />
+      <stop offset=".21" stop-color="#38565a" />
+      <stop offset=".47" stop-color="#49363f" />
+      <stop offset="1" stop-color="#351d27" stop-opacity=".84" />
+    </linearGradient>
+    <linearGradient id="rose-rim">
+      <stop stop-color="#e5738a" />
+      <stop offset=".21" stop-color="#fff5f8" />
+      <stop offset=".42" stop-color="#ffb2c9" />
+      <stop offset=".61" stop-color="#be465a" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="aqua-rim">
+      <stop stop-color="#ffb2c9" stop-opacity=".12" />
+      <stop offset=".41" stop-color="#ffb2c9" stop-opacity=".44" />
+      <stop offset=".61" stop-color="#9bf2f5" />
+      <stop offset=".79" stop-color="white" />
+      <stop offset="1" stop-color="#42c9c7" stop-opacity=".36" />
+    </linearGradient>
+    <filter id="footer-halo" x="-10%" y="-100%" width="120%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="24" />
+    </filter>
+    <filter id="footer-core" x="-5%" y="-30%" width="110%" height="160%">
+      <feGaussianBlur stdDeviation="5" />
+    </filter>
+  </defs>
+  {[[far, 'far-face', 'rose-rim'], [near, 'near-face', 'aqua-rim']].map(([curve, face, rim]) => (
+    <g>
+      <path d={curve + ' V 1010 H -60 Z'} fill={`url(#${face})`} fill-opacity={face === "far-face" ? .86 : 1} />
+      <g stroke={`url(#${rim})`} fill="none">
+        <path d={curve} stroke-width="48" opacity=".54" filter="url(#footer-halo)" />
+        <path d={curve} stroke-width="9" filter="url(#footer-core)" />
+        <path d={curve} stroke-width="1.5" vector-effect="non-scaling-stroke" />
+      </g>
+    </g>
+  ))}
+</svg>
+</div>
+
+<style>
+  .folds {
+    overflow: hidden;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  svg { display: block; width: 100%; height: 102%; }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { animation: swell 16s ease-in-out infinite alternate; }
+    @keyframes swell {
+      from { transform: translate3d(0, -2%, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+  }
+</style>

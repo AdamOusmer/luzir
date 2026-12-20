@@ -1,0 +1,14 @@
+<div class="frame" aria-hidden="true"></div>
+
+<style>
+  .frame {
+    position: fixed;
+    inset: var(--frame-width);
+    z-index: 10;
+    pointer-events: none;
+    /* A single contour avoids seams between separate edges and corners. */
+    border-radius: var(--frame-radius);
+    corner-shape: var(--frame-shape, round);
+    box-shadow: 0 0 0 48px var(--studio-white);
+  }
+</style>

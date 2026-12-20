@@ -1,0 +1,159 @@
+---
+import HeroBackground from './hero/HeroBackground.astro';
+import StudioHero from './hero/StudioHero.astro';
+import SelectedWork from './SelectedWork.astro';
+import StudioIntro from './StudioIntro.astro';
+---
+
+<div class="dive">
+  <div class="viewport">
+    <HeroBackground />
+    <slot />
+    <StudioHero />
+    <StudioIntro />
+  </div>
+  <div class="descent" aria-hidden="true"></div>
+  <div id="studio" aria-hidden="true"></div>
+  <SelectedWork />
+</div>
+
+<style>
+  /* The anchor marks the resting position of the sticky scene. */
+  .dive { position: relative; --travel: 114svh; }
+  .descent { height: var(--travel); pointer-events: none; }
+  .dive:has(.viewport > :global(.ocean)) { --travel: 240svh; }
+  #studio { position: absolute; top: var(--travel); height: 100dvh; width: 1px; pointer-events: none; }
+  .viewport {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: grid;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .viewport > :global(*) { grid-area: 1 / 1; }
+  .viewport > :global(:first-child) { z-index: 1; }
+  /* The sky spans About and Work. Only the footer overlaps the end of this track. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .dive {
+      --footer-clearance: clamp(120px, 28svh, 320px);
+      margin-bottom: -100dvh;
+    }
+    /* Absorb the last part of a scroll gesture before the footer enters. */
+    .dive::after {
+      content: '';
+      display: block;
+      height: calc(100dvh + var(--footer-clearance));
+      pointer-events: none;
+    }
+  }
+  .viewport::after {
+    content: '';
+    position: absolute;
+    inset: 80% 0 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(transparent, #0b04134d);
+    opacity: var(--footer-shade, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .descent { display: none; }
+    #studio { top: 100dvh; }
+    .viewport { position: relative; height: auto; }
+    .viewport > :global(.ocean), .viewport > :global(section) { grid-row: 2; }
+    .viewport::after { display: none; }
+  }
+</style>
+
+<script>
+  import { waterStart, surfaceEnd } from './scene';
+  import Lenis from 'lenis';
+
+  // Lenis only schedules animation frames while easing. Keep touch native.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let lenis: Lenis | undefined;
+  function syncScrolling() {
+    lenis?.destroy();
+    lenis = reduced.matches ? undefined : new Lenis({
+      autoRaf: true, lerp: .068,
+      prevent: node => node instanceof HTMLDialogElement,
+    });
+  }
+  function followLink(event: MouseEvent) {
+    if (!lenis || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href="#work"], a[href="#studio"], a[href="#top"]');
+    if (!link) return;
+    event.preventDefault();
+    // The studio anchor ends the sticky scene, before the projects.
+    const target = link.hash === '#work' ? workStart : link.hash === '#top' ? 0 : start + distance;
+    const fraction = Math.min(1, Math.abs(target - scrollY) / Math.max(1, distance));
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    lenis.scrollTo(target, {
+      duration: 2.3 * Math.sqrt(fraction),
+      easing: t => t * t * (3 - 2 * t),
+    });
+  }
+  document.addEventListener('click', followLink);
+  syncScrolling();
+  reduced.addEventListener('change', syncScrolling);
+  document.addEventListener('astro:before-swap', () => {
+    document.removeEventListener('click', followLink);
+    reduced.removeEventListener('change', syncScrolling);
+    lenis?.destroy();
+  }, { once: true });
+
+  const dive = document.querySelector<HTMLElement & { progress?: number }>('.dive')!;
+  const ocean = dive.querySelector('.ocean');
+  const viewport = dive.firstElementChild!;
+  const descent = dive.querySelector<HTMLElement>('.descent')!;
+  const hero = viewport.querySelector('header')!;
+  const intro = viewport.querySelector('section')!;
+  const work = document.getElementById('work')!;
+  let start = 0;
+  let distance = 0;
+  let workStart = 0;
+  let lastExit = -1;
+  function update() {
+    const value = distance > 0 ? Math.min(1, Math.max(0, (scrollY - start) / distance)) : 0;
+    // About moves at the same speed as the incoming gallery.
+    const exit = Math.min(innerHeight, Math.max(0, scrollY - start - distance));
+    if (exit !== lastExit) {
+      intro.style.transform = !reduced.matches && exit ? `translateY(-${exit}px)` : '';
+      lastExit = exit;
+    }
+    if (dive.progress === value) return;
+    const previous = dive.progress ?? 0;
+    dive.progress = value;
+    const fade = Math.max(0, Math.min(1, (value - .09) / .32));
+    hero.style.opacity = String(1 - fade * fade * (3 - 2 * fade));
+    dive.style.setProperty("--footer-shade", hero.style.opacity);
+    const elapsed = reduced.matches ? 1 : Math.max(0, value - (ocean ? .78 : .36));
+    const reveal = Math.min(1, elapsed / .18);
+    intro.style.setProperty('--studio-visibility', String(reveal * reveal * (3 - 2 * reveal)));
+    const wings = Math.min(1, elapsed / (ocean ? .22 : .54));
+    intro.style.setProperty('--studio-progress', String(wings));
+    intro.style.setProperty('--unfold', String(1 - (1 - wings) ** 3));
+    intro.inert = reveal === 0;
+    hero.hidden = fade === 1;
+    hero.inert = fade === 1;
+    if (!dive.querySelector('.hero-background.rendering')) dive.style.setProperty('--surface', String(1-value));
+    if (ocean && previous >= surfaceEnd && value < surfaceEnd) dive.dispatchEvent(new Event('resurface'));
+    if (ocean && previous <= waterStart && value > waterStart) dive.dispatchEvent(new Event('descend'));
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  const resize = new ResizeObserver(() => {
+    const bounds = dive.getBoundingClientRect();
+    start = scrollY + bounds.top;
+    distance = descent.offsetHeight;
+    workStart = start + distance + viewport.getBoundingClientRect().height;
+    // On short screens show the final row before holding the gallery in place.
+    work.style.setProperty('--work-top', Math.min(0, innerHeight - work.offsetHeight) + 'px');
+    update();
+  });
+  resize.observe(dive);
+  resize.observe(descent);
+  resize.observe(work);
+  update();
+</script>

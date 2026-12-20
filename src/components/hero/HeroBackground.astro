@@ -1,0 +1,20 @@
+---
+import LightField from './LightField.astro';
+---
+
+<div class="hero-background" aria-hidden="true">
+  <LightField />
+</div>
+
+<style>
+  .hero-background {
+    height: 100dvh;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 25% 63%, #864f5a, #be465a66 22%, transparent 45%),
+      radial-gradient(ellipse at 75% 37%, #6ce6e2, #11787b88 25%, transparent 50%),
+      linear-gradient(155deg, #210e18, #3c4a4e 48%, #3a1824 80%);
+  }
+  .hero-background:global(.rendering) { background: transparent; }
+  .hero-background:not(:global(.rendering)) { opacity: var(--surface, 1); }
+</style>

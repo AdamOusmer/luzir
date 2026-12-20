@@ -1,0 +1,38 @@
+<span class="button-text"><slot /></span>
+<style>
+  .button-text { display: block; }
+</style>
+<script>
+  import { animate } from 'motion/mini';
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const text of document.querySelectorAll<HTMLElement>('.button-text')) {
+    const control = text.closest<HTMLElement>('a, button')!;
+    let hover = false;
+    let pressed = false;
+
+    function update() {
+      if (reduced.matches || control.matches(':disabled')) {
+        text.style.removeProperty('transform');
+        return;
+      }
+      const lifted = hover || control.matches(':focus-visible');
+      const transform = pressed ? 'translateY(1px) scale(.96)'
+        : lifted ? 'translateY(-1.5px) scale(1.035)' : 'translateY(0px) scale(1)';
+      animate(text, { transform }, { duration: pressed ? .12 : .32, ease: [.2,.8,.2,1] });
+    }
+
+    control.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') { hover = true; update(); }
+    });
+    control.addEventListener('pointerdown', event => {
+      if (event.button === 0) { pressed = true; update(); }
+    });
+    const release = () => { pressed = false; update(); };
+    control.addEventListener('pointerup', release);
+    control.addEventListener('pointercancel', release);
+    control.addEventListener('pointerleave', () => { hover = pressed = false; update(); });
+    control.addEventListener('focus', update);
+    control.addEventListener('blur', release);
+  }
+</script>

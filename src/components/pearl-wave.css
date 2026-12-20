@@ -1,0 +1,11 @@
+.pearl-wave {
+  --arc: ellipse 100% 180% at 0 26%;
+  --edge: calc(var(--progress, 1) * 190% - 10%);
+  --wave: radial-gradient(var(--arc),
+    white calc(var(--edge) - 30%),
+    #ffd8e4 calc(var(--edge) - 18%),
+    white calc(var(--edge) - 9%),
+    #a7faff var(--edge),
+    #c4f6ff36 calc(var(--edge) + 17%),
+    #ffffff12 calc(var(--edge) + 32%));
+}

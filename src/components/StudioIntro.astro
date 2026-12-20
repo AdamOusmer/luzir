@@ -1,0 +1,87 @@
+---
+import './pearl-wave.css';
+import StudioButterfly from './StudioButterfly.astro';
+import StudioByline from './StudioByline.astro';
+---
+
+<section aria-labelledby="studio-heading">
+  <StudioButterfly />
+  <div>
+    <h2 class="pearl-wave" id="studio-heading">Software you<br />can feel.</h2>
+    <p>We believe software can move people. With code, light and motion, we shape what you feel as you use it, from the curiosity to explore to the quiet relief of knowing it worked.</p>
+    <StudioByline />
+  </div>
+</section>
+
+<style>
+  section {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: auto min(43vw, 41rem);
+    gap: 9vw;
+    place-content: center;
+    align-items: center;
+    padding-top: 5svh;
+    box-sizing: border-box;
+    color: white;
+    pointer-events: none;
+  }
+  section:not([inert]) div { pointer-events: auto; }
+  h2 {
+    margin: 0;
+    font: 400 min(5.9vw, 10svh, 90px)/1.06 var(--font-display);
+    letter-spacing: -.035em;
+    text-shadow: 0 0 .12em #ffffff52, 0 0 .36em #d5eeff45;
+  }
+  p {
+    margin: clamp(20px, 4svh, 40px) 0 0;
+    max-width: 24em;
+    font: 400 clamp(16px, 1.5vw, 22px)/1.5 var(--font-studio);
+    color: #f2fcff;
+    text-wrap: balance;
+    text-shadow: 0 1px 8px #060817;
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    section {
+      opacity: var(--studio-visibility, 0);
+      --progress: var(--studio-progress, 0);
+    }
+    @supports (background-clip: text) {
+      h2 {
+        /* The expanding arc starts at the wing facing the headline. */
+        background-image: var(--wave);
+        background-clip: text;
+        color: transparent;
+        text-shadow: none;
+        filter: drop-shadow(0 0 .065em #ffffff72) drop-shadow(0 0 .17em #d5eeff42);
+      }
+      @media (max-aspect-ratio: 1/1) {
+        h2 { --arc: ellipse 95% 100% at 50% 0; }
+      }
+    }
+    p {
+      --edge: calc(var(--progress) * 235% - 115%);
+      mask-image: linear-gradient(165deg, black var(--edge), transparent calc(var(--edge) + 62%));
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    section {
+      grid-template-columns: min(88vw, 36rem);
+      justify-items: center;
+      text-align: center;
+      gap: 4svh;
+    }
+    h2 { font-size: min(9.8vw, 7svh); }
+    p { max-width: 21em; margin-inline: auto; }
+  }
+  @media (max-height: 480px) {
+    section { padding-top: 12svh; }
+    h2 { font-size: min(9svh, 5.9vw); }
+    p { margin-top: 14px; font-size: 14px; line-height: 1.35; }
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    section { min-height: 100dvh; background: linear-gradient(120deg, #401527, #102c36); }
+    div { pointer-events: auto; }
+  }
+</style>

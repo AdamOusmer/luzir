@@ -1,0 +1,68 @@
+---
+import Button from './ui/Button.astro';
+import { projectLink } from './studio';
+
+const panels = [
+  {
+    id: 'services', title: 'Services',
+    entries: [
+      { name: 'Web design & development', text: 'Responsive websites with custom typography, illustration, and motion.' },
+      { name: 'Product development', text: 'Interactive prototypes, web apps, and dashboards built around the tasks your users do every day.' },
+      { name: 'Backend engineering', text: 'APIs, real-time integrations, and deployment infrastructure for your product.' },
+    ],
+  },
+];
+---
+{panels.map(({id, title, entries}) => (
+  <dialog id={id} aria-labelledby={id+'-title'}>
+    <form method="dialog"><button aria-label="Close" autofocus>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14"/></svg>
+    </button></form>
+    <h2 id={id+'-title'}>{title}</h2>
+    {entries.map(entry => (
+      <section>
+        <h3>{entry.name}</h3>
+        <p>{entry.text}</p>
+      </section>
+    ))}
+    <footer><Button href={projectLink}>Start a project</Button></footer>
+  </dialog>
+))}
+
+<style>
+  dialog {
+    width: min(30rem, 88vw);
+    box-sizing: border-box;
+    max-height: 85dvh;
+    padding: clamp(24px,4vw,38px);
+    background: linear-gradient(145deg, #341a29f7, #0b272cf7);
+    border: 1px solid #fff4;
+    border-radius: 30px;
+    color: white;
+    font: 400 16px/1.5 var(--font-studio);
+    box-shadow: 0 20px 80px #0b09184d;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop { background: #100b1866; backdrop-filter: blur(12px); }
+  form { float: right; }
+  button { display: grid; place-items: center; border-radius: 50%; width: 36px; height: 36px; background: #fff2; border: none; color: inherit; cursor: pointer; }
+  h2 { font-family: var(--font-display); font-size: clamp(28px, 5vw, 40px); font-weight: 400; letter-spacing: -.025em; margin: 0 0 24px; line-height: 1.12; }
+  section { padding: 16px 0; border-top: 1px solid #fff3; }
+  h3 { margin: 0; font-weight: 400; letter-spacing: -.02em; }
+  p { color: #fffe; margin: 5px 0 0; font-weight: 400; }
+  footer { margin-top: 10px; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]').forEach(button => {
+    const panel = document.getElementById(button.getAttribute('aria-controls')!) as HTMLDialogElement;
+    button.addEventListener('click', () => panel.showModal());
+  });
+  document.querySelectorAll('dialog').forEach(panel => {
+    panel.addEventListener('click', event => {
+      if (event.target !== panel) return;
+      const rect = panel.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) panel.close();
+    });
+  });
+</script>

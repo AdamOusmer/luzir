@@ -1,0 +1,44 @@
+---
+import StudioTitle from './StudioTitle.astro';
+import StudioLine from './StudioLine.astro';
+import HeroFooter from './HeroFooter.astro';
+interface Props { preview?: boolean; compareFonts?: boolean }
+const { preview, compareFonts } = Astro.props;
+---
+
+<header>
+  <div class="intro">
+    <StudioTitle compareFonts={compareFonts} />
+    <StudioLine />
+  </div>
+  {!preview && <HeroFooter />}
+</header>
+
+<style>
+  header {
+    --studio-title-width: min(75vw, 57svh, 38rem);
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100dvh;
+    z-index: 3;
+    text-align: center;
+    font-family: var(--font-studio);
+    color: white;
+  }
+  .intro {
+    position: absolute;
+    inset: 30.5svh 0 auto;
+    transform: translateY(-50%);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    header { --studio-title-width: min(77vw, 57svh); }
+    .intro { top: 35svh; }
+  }
+  @media (max-height: 640px) and (orientation: portrait) {
+    .intro { top: 36svh; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { --studio-title-width: 54svh; }
+    .intro { top: 35svh; }
+  }
+</style>

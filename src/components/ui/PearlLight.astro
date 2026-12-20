@@ -1,0 +1,56 @@
+---
+interface Props { mask?: string }
+const { mask } = Astro.props;
+---
+<span class:list={['pearl-light', { shaped: mask }]} aria-hidden="true">
+  {mask && <span style={`mask-image: url("${mask}")`}></span>}
+</span>
+
+<style>
+  .pearl-light {
+    --white-core: #fff9;
+    --white-halo: #fff6;
+    --rose: #ff95bca8;
+    --ice: #71f9ffa8;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+  }
+  .pearl-light:not(.shaped) {
+    background: white;
+    box-shadow:
+      0 0 5px var(--white-core),
+      0 0 15px var(--white-halo),
+      -12px 0 24px -6px var(--rose),
+      12px 0 24px -6px var(--ice);
+  }
+  /* Cast the light from the artwork's alpha, leaving the cutouts open. */
+  .shaped {
+    display: grid;
+    align-items: center;
+    filter: drop-shadow(0 0 2px var(--white-core))
+            drop-shadow(0 0 5px var(--white-halo))
+            drop-shadow(-4px 0 6px var(--rose))
+            drop-shadow(4px 0 6px var(--ice));
+  }
+  .shaped span {
+    width: 100%;
+    aspect-ratio: 1;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    background: white;
+  }
+  :global(:focus-visible) > .pearl-light { opacity: 1; }
+  @media (hover: hover) {
+    :global(:not(:disabled):hover) > .pearl-light { opacity: 1; }
+  }
+  :global(:not(:disabled):active) > .pearl-light { opacity: .55; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pearl-light { transition: opacity .55s ease-out; }
+    :global(:is(:hover, :focus-visible)) > .pearl-light { transition: opacity .38s cubic-bezier(.22,.65,.35,1); }
+    :global(:active) > .pearl-light { transition-duration: .1s; }
+  }
+</style>

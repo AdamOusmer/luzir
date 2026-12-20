@@ -1,0 +1,26 @@
+<div class="particles" aria-hidden="true">
+  {Array.from({ length: 24 }, () => <i></i>)}
+</div>
+
+<style>
+  .particles {
+    position: fixed;
+    inset: 0 auto auto 0;
+    pointer-events: none;
+  }
+  i {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    opacity: 0;
+    border-radius: 50%;
+    background: white;
+    color: #98faff;
+    box-shadow: 0 0 3px currentColor, 0 0 8px 1px currentColor;
+  }
+  i:nth-child(3n) { color: #ffadc3; }
+  i:nth-child(4n) { width: 2px; height: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .particles { display: none; }
+  }
+</style>

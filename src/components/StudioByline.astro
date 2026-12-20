@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/adam-portrait-black.png';
+---
+
+<figure>
+  <Image src={portrait} alt="" width="320" quality={90} loading="eager" />
+  <figcaption>Adam<small>Founder &amp; Developer</small></figcaption>
+</figure>
+
+<style>
+  figure {
+    display: flex;
+    align-items: center;
+    gap: clamp(9px, 1vw, 14px);
+    margin: min(3svh, 28px) 0 0;
+    text-align: left;
+    opacity: clamp(0, calc((var(--studio-progress, 1) - .72) / .28), 1);
+  }
+  img {
+    width: min(12svh, 90px);
+    height: auto;
+    object-fit: contain;
+  }
+  figcaption {
+    font: 400 clamp(20px, 1.9vw, 28px)/1.1 var(--font-display);
+    letter-spacing: -.025em;
+  }
+  small {
+    display: block;
+    margin-top: .3em;
+    font: 400 clamp(14px, 1.15vw, 17px)/1.2 var(--font-studio);
+    color: #ffffffbd;
+    letter-spacing: normal;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    figure { justify-content: center; gap: 10px; }
+    img { width: min(11svh, 72px); }
+  }
+  @media (max-height: 480px) {
+    figure { margin-top: 10px; }
+  }
+</style>

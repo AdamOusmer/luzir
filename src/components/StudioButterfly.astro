@@ -1,0 +1,52 @@
+<div class="butterfly" aria-hidden="true">
+  <span class="left"></span>
+  <span class="right"></span>
+</div>
+
+<style>
+  .butterfly {
+    position: relative;
+    width: min(28vw, 48svh, 28rem);
+    aspect-ratio: 1;
+    perspective: 85rem;
+    pointer-events: none;
+    background: radial-gradient(closest-side, #fffbff38, transparent);
+  }
+  span {
+    position: absolute;
+    inset-block: 0;
+    width: 50%;
+    transform-origin: var(--hinge) center;
+    transform: rotateY(calc(var(--angle) * (1 - var(--unfold, 1))));
+    filter: drop-shadow(0 0 3px #fff9) drop-shadow(0 0 16px var(--bloom));
+  }
+  span::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    mask: url('../../design/brand/Luzir-Butterfly.svg') var(--side) center / 200% 100% no-repeat;
+    background: linear-gradient(var(--tilt), var(--tint), white 25%, #fff 40%,
+      var(--tint) 58%, white 76%, var(--tint));
+  }
+  .left {
+    left: 0;
+    --side: left;
+    --hinge: 100%;
+    --angle: 72deg;
+    --tilt: 146deg;
+    --tint: #ffb2c9;
+    --bloom: #ff7eae;
+  }
+  .right {
+    right: 0;
+    --side: right;
+    --hinge: 0%;
+    --angle: -72deg;
+    --tilt: 214deg;
+    --tint: #9bf2f5;
+    --bloom: #65efff;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .butterfly { width: min(45vw, 26svh); }
+  }
+</style>

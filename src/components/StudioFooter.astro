@@ -1,0 +1,148 @@
+---
+import { email, projectLink, projects } from './studio';
+import FooterLight from './FooterLight.astro';
+import Button from './ui/Button.astro';
+import StudioTitle from './hero/StudioTitle.astro';
+import LightField from './hero/LightField.astro';
+---
+
+<footer id="contact">
+  <div class="sky" aria-hidden="true"><LightField atmosphere /></div>
+  <FooterLight />
+  <div class="closing"><StudioTitle as="h2" /></div>
+
+  <div class="contact">
+    <p>Let’s build something different.</p>
+    <Button href={projectLink}>{email}</Button>
+  </div>
+
+  <div class="end">
+    <nav aria-label="Footer">
+      <div>
+        <Button variant="quiet" href="#studio">Studio</Button>
+        <Button variant="quiet" href="#work">Work</Button>
+        <Button variant="quiet" aria-haspopup="dialog" aria-controls="services">Services</Button>
+      </div>
+      <div>
+        {projects.map(({ name, href }) => <Button variant="quiet" href={href}>{name}</Button>)}
+      </div>
+    </nav>
+    <div class="baseline">
+      <span>© {new Date().getFullYear()} Luzir Studio</span>
+      <span>Montréal, Canada</span>
+      <Button variant="quiet" href="#top">Back to top</Button>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    --night: #311722;
+    --button-size: clamp(15px, 1.2vw, 22px);
+    --button-height: clamp(36px, 5svh, 54px);
+    --quiet-padding: 0;
+    --quiet-line: 0;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: 48fr 12fr 22fr 18fr;
+    height: max(100dvh, 600px);
+    margin-inline: var(--frame-width);
+    padding-inline: max(20px, 5vw);
+    color: var(--studio-white);
+    font: 400 var(--button-size)/1.35 var(--font-studio);
+    letter-spacing: -.015em;
+    border-radius: var(--frame-radius) var(--frame-radius) 0 0;
+    corner-shape: var(--frame-shape, round);
+    background: var(--night);
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    border-radius: inherit;
+    overflow: hidden;
+    mask-image: linear-gradient(transparent, black 15%);
+    background:
+      radial-gradient(ellipse 60% 53% at 15% 48%, #be465a, transparent),
+      radial-gradient(ellipse 60% 52% at 88% 46%, #279c9d, transparent),
+      linear-gradient(#210e18, #54404a);
+  }
+  footer::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 calc(100% - var(--frame-radius));
+    height: clamp(96px, 23svh, 320px);
+    pointer-events: none;
+    background: var(--night);
+
+    mask-image: linear-gradient(transparent, #00000009 14%, #0003 32%,
+      #0008 55%, #000d 75%, #000000fa 93%, black);
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    footer::before { display: none; }
+  }
+  .closing {
+    place-self: center;
+    --studio-title-width: min(76vw, 70svh, 56rem);
+    margin-top: min(10svh, 88px);
+  }
+  .contact {
+    grid-row: 3;
+    place-self: center;
+    text-align: center;
+    --button-size: clamp(17px, 1.4vw, 24px);
+    --button-height: clamp(46px, 6svh, 68px);
+  }
+  p {
+    font-size: clamp(24px, 2.6vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -.04em;
+    margin: 0 0 clamp(14px, 2.4svh, 28px);
+    text-wrap: balance;
+  }
+  .end {
+    grid-row: 4;
+    align-self: end;
+    padding-bottom: max(2svh, 14px, env(safe-area-inset-bottom));
+  }
+  nav, nav div, .baseline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: clamp(18px, 2.5vw, 46px);
+  }
+  nav {
+    border-bottom: 1px solid #ffffff26;
+    padding-bottom: 1svh;
+    margin-bottom: 1svh;
+  }
+  .baseline {
+    color: #fffc;
+    --button-size: clamp(13px, 1vw, 18px);
+    font-size: var(--button-size);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .baseline :global(.control) { justify-self: end; }
+  @media (max-width: 680px) {
+    footer {
+      height: max(100dvh, 700px);
+      grid-template-rows: 48fr 11fr 17fr 24fr;
+    }
+    @media (prefers-reduced-motion: reduce), (scripting: none) {
+    footer::before { display: none; }
+  }
+  .closing { --studio-title-width: 80vw; }
+    nav { flex-direction: column; gap: 0; }
+    nav div { gap: 6vw; }
+    .baseline {
+      grid-template-columns: 1fr auto;
+      gap: 2px 8px;
+    }
+    .baseline :global(.control) { grid-area: 1 / 2 / 3; }
+  }
+</style>

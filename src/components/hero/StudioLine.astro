@@ -1,0 +1,249 @@
+<p>
+  <span class="accessible">Let’s make light dance</span>
+  <studio-line aria-hidden="true"><span class="verb"><span class="prefix">Let’s</span><b>make</b><i></i></span><em><span>light dance</span></em></studio-line>
+</p>
+
+<style>
+  p {
+    margin: clamp(7px, 1.6svh, 19px) 0 0;
+    font: 400 clamp(18px, min(3.35svh, 4.9vw), 32px)/1.3 var(--studio-font, var(--font-studio));
+    letter-spacing: -.012em;
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    studio-line:not(.ready) { animation: fallback .2s 2s backwards; }
+    @keyframes fallback { from { opacity: 0; } }
+  }
+  .accessible {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  studio-line {
+    display: inline-block;
+    position: relative;
+    --before-caret: .19em;
+    --after-caret: .31em;
+    --caret: .07em;
+    width: var(--line-width, 10.18em);
+    text-align: left;
+    white-space: nowrap;
+    text-shadow: 0 1px .65em #1e0b2c55;
+  }
+
+  .verb {
+    position: relative;
+    display: inline-block;
+  }
+  b { padding-left: .24em; font-weight: inherit; }
+  i {
+    position: absolute;
+    inset: 0;
+  }
+  i::after {
+    content: '';
+    position: absolute;
+    left: calc(100% + var(--before-caret));
+    top: 8%;
+    height: 84%;
+    width: var(--caret);
+    border-radius: 1em;
+    background: white;
+    box-shadow: 0 0 .19em white, 0 0 .48em #b7ffff;
+    transition: box-shadow .6s .18s;
+  }
+  .typing i::after {
+    box-shadow: none;
+    transition: box-shadow .22s;
+  }
+
+  em {
+    position: relative;
+    display: inline-block;
+    margin-left: calc(var(--before-caret) + var(--caret) + var(--after-caret));
+    font-style: normal;
+    isolation: isolate;
+    transition: opacity .55s;
+  }
+  em span {
+    color: transparent;
+    background: linear-gradient(95deg, #fff, #ebffff 34%, #bceff8);
+    background-clip: text;
+    text-shadow: 0 0 .23em #bcffff52, 0 0 .57em #88e8ff38;
+  }
+
+  /* Keep the source fixed at the caret. The wider lobe scales with
+     the phrase while the radius around the letterforms stays constant. */
+  em::before, em::after {
+    content: '';
+    position: absolute;
+    inset: -1.12em -.8em -1.12em calc(-1 * var(--after-caret) - var(--caret) / 2);
+    pointer-events: none;
+    z-index: -1;
+  }
+  em::before {
+    background:
+      radial-gradient(ellipse 1.85em .97em at 0 50%, #edffffad, #acffff45 51%, transparent),
+      radial-gradient(ellipse 68% 41% at 28% 44%, #95f7ff49, #8beaff22 53%, transparent 98%),
+      radial-gradient(ellipse 81% 27% at 17% 50%, #bcffff36, transparent),
+      radial-gradient(ellipse 58% 30% at 33% 65%, #ff729b2e, transparent);
+    filter: blur(.23em);
+    transform-origin: left;
+    transition: transform .95s .12s cubic-bezier(.22,.68,.25,1), opacity .55s .12s;
+  }
+  em::after {
+    background:
+      radial-gradient(circle at 21% 35%, white .018em, transparent .042em),
+      radial-gradient(circle at 37% 26%, #bcffff .025em, transparent .06em),
+      radial-gradient(circle at 68% 67%, white .015em, transparent .046em),
+      radial-gradient(circle at 48% 39%, white .013em, transparent .04em),
+      radial-gradient(circle at 26% 70%, white .015em, transparent .05em);
+    inset-block: -.85em;
+    animation: drift 3.8s ease-in-out infinite alternate;
+  }
+  .typing em {
+    opacity: 0;
+    transition: opacity var(--fade-time) cubic-bezier(.4, 0, .35, 1);
+  }
+  /* Reset the beam for its next entrance only once the phrase is invisible. */
+  .typing em::before {
+    opacity: 0;
+    transform: scaleX(.08);
+    transition: opacity 0s var(--fade-time), transform 0s var(--fade-time);
+  }
+  @keyframes drift { from { opacity: .25; } to { transform: translate(.75em,-.21em); } }
+  @media (prefers-reduced-motion: reduce) {
+    em::after { animation: none; }
+    i::after, em, em::before { transition: none; }
+  }
+</style>
+
+<script>
+  const phraseHoldMs = 2600;
+  const fadeMs = 380;
+  const phrases = [['make', 'light dance'], ['build', 'new worlds'], ['bring', 'ideas to life']];
+  class StudioLine extends HTMLElement {
+    connectedCallback() {
+      this.style.setProperty('--fade-time', fadeMs + 'ms');
+      const prefix = this.querySelector<HTMLElement>('.prefix')!;
+      const verb = this.querySelector('b')!;
+      const ending = this.querySelector('em span')!;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let first = !reduced.matches && scrollY === 0;
+      let index = 0;
+      let timer = 0;
+
+      const cursor = this.querySelector('i')!;
+      const animations: Animation[] = [];
+
+      function reset() {
+        clearTimeout(timer);
+        for (const animation of animations) {
+          animation.onfinish = null;
+          animation.cancel();
+        }
+        animations.length = 0;
+      }
+
+      // Use the same timeline in reverse for deletion. Every stop is a
+      // glyph boundary, including the space before the first letter.
+      const write = (erasing: boolean, opening = false) => {
+        reset();
+        const [word, rest] = phrases[index];
+        ending.textContent = rest;
+        const split = (text: string) => Array.from(text, char => {
+          const letter = document.createElement('span');
+          letter.textContent = char;
+          return letter;
+        });
+        const letters = split(word);
+        verb.replaceChildren(...letters);
+        if (opening) {
+          const start = split(prefix.textContent!);
+          prefix.replaceChildren(...start);
+          letters.unshift(...start);
+        }
+
+        const bounds = cursor.getBoundingClientRect();
+        const em = parseFloat(getComputedStyle(verb).fontSize);
+        const start = opening ? bounds.left : prefix.getBoundingClientRect().right;
+        const stops = [{ position: (start - bounds.right) / bounds.width * 100, time: 0 }];
+        for (const letter of letters) {
+          const rect = letter.getBoundingClientRect();
+          const advance = (rect.right - bounds.left) / bounds.width;
+          // A small fixed beat keeps narrow letters distinct.
+          const time = stops.at(-1)!.time + 65 + 138 * rect.width / em;
+          stops.push({ position: (advance - 1) * 100, time });
+        }
+        const total = stops.at(-1)!.time;
+        const timing: KeyframeAnimationOptions = {
+          duration: total * (erasing ? .68 : 1),
+          direction: erasing ? 'reverse' : 'normal',
+          fill: 'both',
+        };
+        const travel = cursor.animate(stops.map(({ position, time }) => ({
+          transform: 'translateX(' + position + '%)',
+          offset: time / total,
+          easing: 'cubic-bezier(.35,.27,.55,.89)',
+        })), timing);
+        animations.push(travel);
+        letters.forEach((letter, i) => {
+          const start = stops[i].time;
+          const end = stops[i + 1].time;
+          const beat = end - start;
+          animations.push(letter.animate([
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: (start + beat * .38) / total, easing: 'ease-out' },
+            { opacity: 1, offset: end / total },
+            { opacity: 1, offset: 1 },
+          ], timing));
+        });
+
+        travel.onfinish = () => {
+          if (erasing) {
+            timer = window.setTimeout(() => {
+              index = (index + 1) % phrases.length;
+              write(false);
+            }, 145);
+          } else {
+            timer = window.setTimeout(() => {
+              reset();
+              this.classList.remove('typing');
+              timer = window.setTimeout(change, phraseHoldMs);
+            }, 90);
+          }
+        };
+      };
+      const change = () => {
+        this.classList.add('typing');
+        timer = window.setTimeout(() => write(true), fadeMs);
+      };
+      const sync = () => {
+        if (first && !reduced.matches && !document.hidden && this.getClientRects().length) {
+          first = false;
+          this.classList.add('typing');
+          timer = window.setTimeout(() => {
+            write(false, true);
+            this.classList.add('ready');
+          }, 980);
+          return;
+        }
+        first = false;
+        this.classList.add('ready');
+        reset();
+        this.classList.remove('typing');
+        if (!document.hidden && !reduced.matches && this.getClientRects().length) {
+          timer = window.setTimeout(change, phraseHoldMs);
+        }
+      };
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) sync();
+        else reset();
+      }).observe(this);
+      reduced.addEventListener('change', sync);
+      document.addEventListener('visibilitychange', sync);
+    }
+  }
+  customElements.define('studio-line', StudioLine);
+</script>

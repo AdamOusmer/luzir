@@ -1,0 +1,47 @@
+---
+import HeroActions from './HeroActions.astro';
+---
+<aside>
+  <span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.4"/><ellipse cx="10" cy="10" rx="4" ry="8.4"/><path d="M2 8h16M2 12h16"/></svg>
+    Montréal, CA <time></time>
+  </span>
+  <HeroActions />
+  <a class="dive-link" href="#studio">About the studio</a>
+</aside>
+<style>
+  aside {
+    --button-height: clamp(44px, 5.6svh, 52px);
+    --button-padding: 1.6em;
+    position: absolute;
+    bottom: max(3.8svh, 20px, env(safe-area-inset-bottom));
+    inset-inline: clamp(20px, 3.4vw, 64px);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    font-size: clamp(12px, 1vw, 15px);
+  }
+  .dive-link { justify-self: end; }
+  span, .dive-link { display: flex; gap: .6em; align-items: center; color: white; text-decoration: none; min-height: 36px; text-shadow: 0 1px 6px #0008; }
+  time { font-variant-numeric: tabular-nums; opacity: .82; }
+  svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.25; }
+  @media (max-height: 530px) { aside { bottom: 10px; } }
+  @media (max-width: 540px) {
+    aside {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 12px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+    }
+    aside > :global(.control) { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
+  }
+  @media (max-width: 360px) { time { display:none; } }
+</style>
+<script>
+  const clock = document.querySelector('header time');
+  const format = new Intl.DateTimeFormat('en-CA', {timeZone:'America/Toronto',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  if (clock) {
+    const update = () => { clock.textContent = format.format(new Date()); };
+    update();
+    setInterval(update, 15000);
+  }
+</script>

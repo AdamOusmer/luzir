@@ -1,0 +1,86 @@
+---
+import '../../assets/type.css';
+import PearlLight from './PearlLight.astro';
+import ButtonText from './ButtonText.astro';
+import ActionGlass from './ActionGlass.astro';
+import type { Action, ButtonVariant } from './buttons';
+
+type Props = Action & { variant?: ButtonVariant };
+const { variant = 'pearl', class: className, ...attributes } = Astro.props;
+const Tag = attributes.href === undefined ? 'button' : 'a';
+---
+<Tag
+  type={Tag === 'button' ? 'button' : undefined}
+  {...attributes}
+  class:list={['control', variant, className]}
+>
+  {(variant === 'glass' || variant === 'tinted') && <ActionGlass />}
+  {variant === 'pearl' && <PearlLight />}
+  <span class="label">
+    {variant === 'pearl' || variant === 'quiet' ? <slot /> : <ButtonText><slot /></ButtonText>}
+  </span>
+</Tag>
+
+<style>
+  .control {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: 0;
+    border-radius: 999px;
+    padding: 0 var(--button-padding, 1.35em);
+    min-height: var(--button-height, 44px);
+    font: 400 var(--button-size, 1rem)/1.15 var(--font-studio);
+    letter-spacing: -.012em;
+    color: white;
+    background: transparent;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .control:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  .control:disabled { opacity: .5; cursor: default; }
+  .pearl {
+    color: #261620;
+    background: linear-gradient(120deg, #fff6fa, white 54%, #eafafa);
+    box-shadow: inset 0 1px 1px white, 0 2px 6px #200f2230;
+  }
+  .tinted { background: #37132160; }
+  .quiet { padding-inline: var(--quiet-padding, .65em); }
+  .quiet .label { position: relative; }
+  .quiet .label::before, .quiet .label::after {
+    content: '';
+    position: absolute;
+    top: calc(100% + 2px);
+    inset-inline: 11%;
+    height: 1px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, transparent, currentColor 18% 82%, transparent);
+    opacity: var(--quiet-line, .36);
+    pointer-events: none;
+  }
+  .quiet .label::before {
+    background: linear-gradient(90deg, transparent, #ffacc5 16%, white 50%, #9affff 84%, transparent);
+    box-shadow: 0 0 5px #dcffff99, 0 -2px 10px #f3ffff70;
+    inset-inline: 0;
+    clip-path: inset(-12px 50%);
+    opacity: 0;
+  }
+  .quiet:focus-visible .label::before { opacity: 1; clip-path: inset(-12px -8px); }
+  .quiet:focus-visible .label { text-shadow: 0 0 .55em #ffffff80; }
+  @media (hover: hover) {
+    :is(.plain, .glass):not(:disabled):hover { background-color: #ffffff14; }
+    .tinted:not(:disabled):hover { background-color: #50314b80; }
+    .quiet:not(:disabled):hover .label { text-shadow: 0 0 .55em #ffffff80; }
+    .quiet:not(:disabled):hover .label::before { opacity: 1; clip-path: inset(-12px -8px); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .control { transition: background-color .3s, box-shadow .3s, color .3s; }
+    .quiet .label { transition: text-shadow .32s ease; }
+    .quiet .label::before {
+      transition: clip-path .44s cubic-bezier(.22, .7, .25, 1), opacity .32s ease;
+    }
+  }
+</style>

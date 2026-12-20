@@ -1,0 +1,53 @@
+---
+import GlassFilters from './GlassFilters.astro';
+
+const id = `glass-${crypto.randomUUID()}`;
+---
+<span class="action-glass" aria-hidden="true" id={id}>
+  <svg width="0" height="0"><GlassFilters id={id} /></svg>
+</span>
+<style>
+  .action-glass {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(155deg, #ffffff24, transparent 50%, #ffffff0d), #190f2040;
+    box-shadow: inset 0 1px 1px #ffffff75, inset 0 -1px 1px #ffffff38,
+      inset 0 0 0 1px #ffffff19, 0 6px 18px #130e1a17;
+    backdrop-filter: var(--lens, blur(12px)) saturate(145%);
+  }
+  .action-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: .65;
+    filter: var(--highlight, none);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .action-glass { background: #251e2c; backdrop-filter: none; }
+  }
+</style>
+<script>
+  import { buildDisplacementMap, isChromium } from '@liquidglassjs/core';
+  const lenses = new ResizeObserver(entries => {
+    for (const { target, contentRect } of entries) {
+      const glass = target as HTMLElement;
+      const width = Math.round(contentRect.width);
+      const height = Math.round(contentRect.height);
+      if (!width || !height) continue;
+      const radius = Math.min(width, height) / 2;
+      const map = buildDisplacementMap({
+        width, height, radius, depth: 7, dome: 4,
+        profile: 'circle', edge: .8, glow: .22,
+      });
+      for (const image of glass.querySelectorAll('feImage')) image.setAttribute('href', map);
+      glass.style.setProperty('--highlight', 'url(#'+glass.id+'-highlight)');
+      if (isChromium()) glass.style.setProperty('--lens', 'url(#'+glass.id+'-lens) blur(3px)');
+    }
+  });
+  document.querySelectorAll('.action-glass').forEach(glass => lenses.observe(glass));
+  document.addEventListener('astro:before-swap', () => lenses.disconnect(), { once: true });
+</script>

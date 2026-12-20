@@ -1,0 +1,35 @@
+---
+import Button from './Button.astro';
+import ActionGlass from './ActionGlass.astro';
+import { buttonGroups, type Action, type GroupVariant } from './buttons';
+
+type LabeledAction = Action & { label: string };
+interface Props {
+  variant: GroupVariant;
+  primary: LabeledAction;
+  secondary: LabeledAction;
+}
+const { variant, primary, secondary } = Astro.props;
+const styles = buttonGroups[variant];
+---
+<div class:list={['button-group', variant]}>
+  {variant === 'pearl' && <ActionGlass />}
+  {[primary, secondary].map(({ label, ...action }, index) => (
+    <Button {...action} variant={styles[index]}>{label}</Button>
+  ))}
+</div>
+
+<style>
+  .button-group {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: .85em;
+    padding: 5px;
+    border-radius: 999px;
+    font-size: var(--button-size, 1rem);
+    vertical-align: middle;
+  }
+  .pearl { gap: 0; }
+</style>

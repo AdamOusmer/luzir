@@ -1,0 +1,28 @@
+---
+interface Props { atmosphere?: boolean }
+---
+<canvas class:list={['light-field', { atmosphere: Astro.props.atmosphere }]}></canvas>
+
+<style>
+  .light-field {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  import { illuminate } from './illuminate';
+
+  const lazy = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      lazy.unobserve(entry.target);
+      illuminate(entry.target as HTMLCanvasElement);
+    }
+  }, { rootMargin: '95% 0px' });
+  document.querySelectorAll<HTMLCanvasElement>('canvas.light-field').forEach(canvas => {
+    if (canvas.classList.contains('atmosphere')) lazy.observe(canvas);
+    else illuminate(canvas);
+  });
+</script>

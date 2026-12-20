@@ -1,0 +1,75 @@
+---
+import '../../assets/type.css';
+import '../pearl-wave.css';
+interface Props { compareFonts?: boolean; as?: 'h1' | 'h2' }
+const Heading = Astro.props.as ?? 'h1';
+---
+<Heading class="wordmark">
+  {Astro.props.compareFonts ? <span>Luzir Studio</span> : (
+    <span class="signature pearl-wave" role="img" aria-label="Luzir Studio"></span>
+  )}
+</Heading>
+
+<style>
+  .wordmark {
+    margin: 0 auto;
+    container-type: inline-size;
+    width: var(--studio-title-width);
+    font-family: var(--studio-font, var(--font-display));
+    font-weight: var(--studio-weight, 400);
+    color: white;
+  }
+
+  .wordmark:has(.signature) {
+    filter: var(--logo-light, drop-shadow(0 0 2px #fffb) drop-shadow(0 0 10px #ffffff5c));
+  }
+  .signature {
+    display: block;
+    width: 100%;
+    aspect-ratio: 444 / 160;
+    background: var(--wave);
+    /* Keep the original 444 × 160 lockup and both vector masters. */
+    mask:
+      url('../../../design/atelier/luzir.svg') top center / 100% 67.5% no-repeat,
+      url('../../../design/atelier/studio.svg') center 96.55% / 33% 9.97% no-repeat;
+  }
+  span:not(.signature) {
+    display: block;
+    font-size: var(--studio-size, 18.6cqw);
+    letter-spacing: var(--studio-spacing, -.043em);
+    word-spacing: .055em;
+    line-height: 1;
+    white-space: nowrap;
+    /* Keep the glyphs unfiltered. Only the background canvas carries grain. */
+    text-shadow: 0 0 .025em #fffc, 0 0 .09em #fff8,
+      0 0 .22em #fff5, 0 0 .46em #fff3;
+  }
+  @property --luzir-light {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h1 .signature, h2.lit .signature {
+      --progress: var(--luzir-light);
+      animation: illuminate 1.5s cubic-bezier(.36,.1,.28,1) backwards;
+    }
+    @keyframes illuminate {
+      from { --luzir-light: -.12; opacity: 0; }
+      28% { opacity: 1; }
+      to { --luzir-light: 1; }
+    }
+  }
+</style>
+
+<script>
+  const closingTitle = document.querySelector('footer h2.wordmark');
+  if (closingTitle) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) closingTitle.classList.remove('lit');
+      else if (entry.intersectionRatio >= .01) closingTitle.classList.add('lit');
+    }, { threshold: [0, .01] });
+    observer.observe(closingTitle);
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+  }
+</script>
