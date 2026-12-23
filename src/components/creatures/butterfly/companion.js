@@ -131,24 +131,22 @@ export async function mountCompanion(canvas, flower) {
     }
     schedule();
   }
+  const drawable = () => leader && !reduced.matches && !document.hidden && canvas.width && !gl.isContextLost();
   function schedule() {
-    if (leader && !frame && !reduced.matches && !document.hidden && canvas.width && !gl.isContextLost()) {
-      frame = requestAnimationFrame(paint);
-    }
+    if (!frame && drawable()) frame = requestAnimationFrame(paint);
   }
   function fit() {
     noteTop = note.offsetTop;
+    cancelAnimationFrame(frame);
+    frame = last = 0;
     const { clientWidth:width, clientHeight:height } = canvas;
-    if (!width || !height) {
-      cancelAnimationFrame(frame);
-      frame = last = 0;
-      return;
-    }
+    if (!width || !height) return;
     const ratio = Math.min(devicePixelRatio,1.75,Math.sqrt(2_200_000/(width*height)))*quality();
     canvas.width = Math.round(width*ratio);
     canvas.height = Math.round(height*ratio);
     gl.viewport(0,0,canvas.width,canvas.height);
-    schedule();
+    // Resizing clears the canvas, which would flash as the browser bars slide.
+    if (drawable()) paint(performance.now());
   }
   function refresh() {
     cancelAnimationFrame(frame);

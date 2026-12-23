@@ -123,13 +123,24 @@ const contact = Astro.routePattern === '/contact';
 </style>
 
 <script>
+  import { stage } from './travel/stage';
+
+  const quietMs = 2000;
   const footer = document.getElementById('contact')!;
-  const nearby = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
+  let prepared = false;
+  async function prepare() {
+    if (prepared) return;
+    prepared = true;
     nearby.disconnect();
-    import('./footer/finale')
-      .then(({ mountFinale }) => mountFinale(footer))
-      .catch(() => footer.classList.add('plain'));
+    try {
+      const { mountFinale } = await import('./footer/finale');
+      await mountFinale(footer);
+    } catch { footer.classList.add('plain'); }
+  }
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) void prepare();
   }, { rootMargin: '150% 0px' });
   nearby.observe(footer);
+  // Preparing during a scroll would hold up its frames.
+  addEventListener('load', () => setTimeout(() => stage(prepare), quietMs), { once: true });
 </script>

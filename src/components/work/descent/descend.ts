@@ -1,8 +1,9 @@
 import { ready } from '../../creatures/jellyfish/gl';
 import { createScene } from '../../creatures/jellyfish/scene';
 import { createSwimmer } from '../../creatures/jellyfish/swim';
-import { lenis } from '../../../layouts/scroll';
+import { scroller } from '../../../layouts/scroll';
 import { ramp } from '../../journey';
+import { paint } from '../../paint';
 import { rest } from '../../rest';
 import { frameBudget } from '../../scene';
 import { createGlide, createStops, leanAt, stepScreens, stopAt } from '../timing';
@@ -71,7 +72,7 @@ export async function descend(stage: HTMLElement) {
     origin = stage.parentElement!.getBoundingClientRect().top + scrollY;
   }
   measure();
-  const position = () => ((lenis?.targetScroll ?? scrollY) - origin) / height / stepScreens;
+  const position = () => ((scroller?.targetScroll ?? scrollY) - origin) / height / stepScreens;
   const route = createStops(position(), last);
   let current = route.current;
   const glide = createGlide(current);
@@ -81,9 +82,9 @@ export async function descend(stage: HTMLElement) {
     if (!gesture || touching || now - lastGesture < settleAfterMs) return;
     gesture = false;
     const from = position();
-    if (!lenis || from > last || from < 0 || Math.abs(from - current) < .01) return;
+    if (!scroller || from > last || from < 0 || Math.abs(from - current) < .01) return;
     settledBy = now + settleSeconds * 1000 + 50;
-    lenis.scrollTo(origin + stopAt(current) * height, { duration: settleSeconds });
+    scroller.scrollTo(origin + stopAt(current) * height, { duration: settleSeconds });
   }
 
   const swimmer = createSwimmer();
@@ -93,16 +94,7 @@ export async function descend(stage: HTMLElement) {
   let refresh = 1000 / 60;
   const paceDue = frameBudget(60), skyDue = frameBudget(30), idleDue = frameBudget(30);
   let lastActive = performance.now();
-  let undrawn = 0;
-
-  const painted = new WeakMap<HTMLElement, Record<string, string>>();
-  function paint(el: HTMLElement, prop: string, value: string) {
-    let cache = painted.get(el);
-    if (!cache) painted.set(el, cache = {});
-    if (cache[prop] === value) return;
-    cache[prop] = value;
-    el.style.setProperty(prop, value);
-  }
+  let undrawn = 0, marked = -1;
 
   function place() {
     const [x, y] = swimmer.gaze;
@@ -123,9 +115,11 @@ export async function descend(stage: HTMLElement) {
     });
     entries.forEach((entry, index) => {
       paint(entry, '--lit', Math.max(0, 1 - Math.abs(index + 1 - journey)).toFixed(3));
+      if (current === marked) return;
       if (index + 1 === current) entry.setAttribute('aria-current', 'true');
       else entry.removeAttribute('aria-current');
     });
+    marked = current;
   }
 
   function render(now: number) {
@@ -223,7 +217,7 @@ export async function descend(stage: HTMLElement) {
     if (root.dataset.descent !== 'on' || !(event.target as Element).matches(':focus-visible')) return;
     const top = index ? stops[index - 1].getBoundingClientRect().top + scrollY : origin;
     if (Math.abs(scrollY - top) < height * stepScreens * .3) return;
-    if (lenis) lenis.scrollTo(top, { duration: 1.4 });
+    if (scroller) scroller.scrollTo(top, { duration: 1.4 });
     else scrollTo(0, top);
   }));
 }

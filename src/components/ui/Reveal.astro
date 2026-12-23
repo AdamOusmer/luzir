@@ -1,7 +1,5 @@
 <script>
-  import { animate } from 'motion/mini';
-
-  // Play once per group. Keep document layout and Lenis targets stable.
+  // Play once per group. Keep document layout and scroll targets stable.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const entrances = [
     ['header aside', ':scope > *'],
@@ -18,18 +16,14 @@
       observer.disconnect();
       if (reduced.matches) return;
       group.querySelectorAll<HTMLElement>(items).forEach((item, index) => {
-        const entrance = animate(item, {
+        item.animate({
           transform: ['translateY(20px)', 'translateY(0px)'],
           opacity: [0, 1],
         }, {
-          delay: index * .075,
-          duration: .72,
-          ease: [.19, .8, .19, 1],
-        });
-        // Release the inline end state once the entrance is complete.
-        entrance.then(() => {
-          item.style.removeProperty('opacity');
-          item.style.removeProperty('transform');
+          delay: index * 75,
+          duration: 720,
+          easing: 'cubic-bezier(.19, .8, .19, 1)',
+          fill: 'backwards',
         });
       });
     }, { rootMargin: '0px 0px -12px 0px' });

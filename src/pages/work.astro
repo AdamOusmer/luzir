@@ -33,7 +33,7 @@ import { stopAt } from '../components/work/timing';
           <a class="preview" href={projectPath(project)} style={`--ground:${project.ground}`} tabindex="-1" aria-hidden="true">
             {project.slug === 'bolota'
               ? <BolotaCluster />
-              : <Image src={project.image} alt="" widths={[640, 1000, 1440]} sizes="(max-aspect-ratio: 1/1) 90vw, 54vw" loading="eager" fetchpriority="low" />}
+              : <Image src={project.image} alt="" widths={[640, 1000, 1200, 1440]} sizes="(max-aspect-ratio: 1/1) 90vw, 54vw" loading="eager" fetchpriority="low" />}
           </a>
           <div class="words">
             <h2>{project.name}</h2>

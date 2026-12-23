@@ -1,9 +1,13 @@
+import { rest } from '../rest';
+
 type Artwork = Map<SVGSVGElement, HTMLImageElement>;
 
 export async function decodeArtwork(root: HTMLElement): Promise<Artwork> {
   const artwork: Artwork = new Map();
-  await Promise.all(Array.from(root.querySelectorAll('svg'), async svg => {
-    if (!svg.viewBox.baseVal?.width) return;
+  const decoding: Promise<void>[] = [];
+  for (const svg of root.querySelectorAll('svg')) {
+    if (!svg.viewBox.baseVal?.width) continue;
+    await rest();
     const copy = svg.cloneNode(true) as SVGSVGElement;
     const { x, y, width, height } = svg.viewBox.baseVal;
     copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -19,11 +23,10 @@ export async function decodeArtwork(root: HTMLElement): Promise<Artwork> {
     });
     const image = new Image();
     image.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(copy));
-    try {
-      await image.decode();
-      artwork.set(svg, image);
-    } catch { /* The transition still works without this drawing. */ }
-  }));
+    // The transition still works without a drawing that fails.
+    decoding.push(image.decode().then(() => { artwork.set(svg, image); }, () => {}));
+  }
+  await Promise.all(decoding);
   return artwork;
 }
 

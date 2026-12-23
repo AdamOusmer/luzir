@@ -26,7 +26,7 @@ const previews = {
 };
 
 // Code that every page loads travels in one file instead of a dozen small ones.
-const everyPage = /preload-helper|node_modules\/(?:lenis|motion|motion-dom|motion-utils|@liquidglassjs)\/|src\/(?:layouts\/scroll|components\/(?:rest|quality|scene|journey|nav-glass|hero\/(?:colors|first-light|rim-light)|travel\/(?:landing|pace|preload|stage|travel)))\.(?:ts|glsl)/;
+const everyPage = /preload-helper|node_modules\/@liquidglassjs\/|src\/(?:layouts\/(?:native-)?scroll|components\/(?:rest|paint|quality|scene|journey|nav-glass|hero\/(?:colors|first-light|rim-light)|travel\/(?:landing|pace|preload|stage|travel)))\.(?:ts|glsl)/;
 
 const inlineBytes = 3000;
 

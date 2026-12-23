@@ -47,6 +47,7 @@ import still from './poppy.webp?url';
     .poppy canvas, img { mask-image:linear-gradient(black 62%,transparent 75%); }
   }
   @media (prefers-reduced-motion:no-preference) {
+    .poppy::before { will-change:transform,opacity; }
     .poppy {
       --slide:calc(-25vw * var(--shift,0));
       --zoom:calc(.66 + .34 * var(--shift,0) + .52 * var(--closeup,0));
