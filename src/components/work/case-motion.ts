@@ -83,9 +83,9 @@ export function caseMotion(root: HTMLElement) {
   story.querySelectorAll('h2').forEach(title => light.observe(title));
 
   window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', measure);
   calm.addEventListener('change', measure);
-  new ResizeObserver(measure).observe(story);
+  const size = new ResizeObserver(measure);
+  for (const part of [cover, story]) size.observe(part);
 
   story.querySelectorAll<SVGSVGElement>('.face').forEach(face => {
     const eyes = face.lastElementChild as SVGElement, gaze = { x: 0, y: 0 };

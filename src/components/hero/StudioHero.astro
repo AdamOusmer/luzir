@@ -32,7 +32,7 @@ const { preview, compareFonts } = Astro.props;
     --studio-title-width: min(75vw, 57svh, 38rem);
     position: absolute;
     inset: 0 0 auto;
-    height: 100dvh;
+    height: 100svh;
     z-index: 3;
     text-align: center;
     font-family: var(--font-studio);
@@ -43,7 +43,7 @@ const { preview, compareFonts } = Astro.props;
     header::before {
       content: '';
       position: absolute;
-      inset: 80% 0 0;
+      inset: 80% 0 calc(100svh - 100lvh);
       pointer-events: none;
       background: linear-gradient(transparent, #0b04134d);
     }

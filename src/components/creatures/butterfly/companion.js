@@ -28,11 +28,11 @@ function circle(travel, bloom, compact) {
 }
 
 // The others leave through the nearest side as the page descends.
-function scatter(travel, [x,y]) {
+function scatter(travel, [x,y], height) {
   const leave = ramp(travel,.04,.4);
   return {
     x: innerWidth*(x + leave*(x < .5 ? -.25-x : 1.25-x)),
-    y: innerHeight*(y - .22*leave),
+    y: height*(y - .22*leave),
   };
 }
 
@@ -53,6 +53,7 @@ export async function mountCompanion(canvas, flower) {
   let frame = 0, last = 0, pace = 1/60;
   const due = frameBudget(60);
   let noteTop = note.offsetTop;
+  let sceneHeight = canvas.parentElement.clientHeight;
   const travelled = () => Math.min(1,scrollY/Math.max(1,noteTop));
 
   async function populate() {
@@ -81,7 +82,7 @@ export async function mountCompanion(canvas, flower) {
     }
     [leader,...others] = flock;
   }
-  const halfHeight = size => .5*canvas.clientHeight/(innerHeight*wingspan*size*(compact.matches ? .62 : 1));
+  const halfHeight = size => .5*canvas.clientHeight/(sceneHeight*wingspan*size*(compact.matches ? .62 : 1));
   function send({ butterfly, size }, { x, y }) {
     const unit = 2*halfHeight(size)/canvas.clientHeight;
     const across = (x-canvas.clientWidth/2)*unit;
@@ -95,7 +96,7 @@ export async function mountCompanion(canvas, flower) {
     canvas.style.zIndex = place.front ? 1 : -1;
     for (const other of others) {
       const spot = compact.matches ? other.tall : other.wide;
-      if (spot) send(other,scatter(travel,spot));
+      if (spot) send(other,scatter(travel,spot,sceneHeight));
     }
   }
   function airborne(travel) {
@@ -137,6 +138,7 @@ export async function mountCompanion(canvas, flower) {
   }
   function fit() {
     noteTop = note.offsetTop;
+    sceneHeight = canvas.parentElement.clientHeight;
     cancelAnimationFrame(frame);
     frame = last = 0;
     const { clientWidth:width, clientHeight:height } = canvas;
@@ -145,7 +147,7 @@ export async function mountCompanion(canvas, flower) {
     canvas.width = Math.round(width*ratio);
     canvas.height = Math.round(height*ratio);
     gl.viewport(0,0,canvas.width,canvas.height);
-    // Resizing clears the canvas, which would flash as the browser bars slide.
+    // Resizing clears the canvas, which would flash.
     if (drawable()) paint(performance.now());
   }
   function refresh() {

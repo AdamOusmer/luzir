@@ -265,10 +265,10 @@ export async function mountFlower(canvas, camera = { yaw:0, pitch:0 }) {
     sync();
   }
   window.addEventListener('scroll',checkForm,{passive:true});
-  window.addEventListener('resize',() => {
+  new ResizeObserver(() => {
     noteTop = Math.max(1,note.offsetTop);
     checkForm();
-  });
+  }).observe(document.body);
   checkForm();
   compact.addEventListener('change',sync);
   onQuality(sync);
