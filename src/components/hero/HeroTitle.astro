@@ -1,0 +1,92 @@
+---
+import luzir from '../../../design/atelier/luzir.svg?raw';
+import studio from '../../../design/atelier/studio.svg?raw';
+
+const outlines = (source: string) => [...source.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map(match => match[1]);
+const letters = outlines(luzir);
+// STUDIO is one stroked path. Its T is the only letter with two parts.
+const [s, bar, stem, ...rest] = outlines(studio)[0].split(/(?=M)/);
+const small = [s, bar + stem, ...rest];
+---
+<h1 class="hero-title" aria-label="Luzir Studio">
+  <svg viewBox="0 0 444 160" aria-hidden="true">
+    <defs>
+      <linearGradient id="title-tint" gradientUnits="userSpaceOnUse" x1="0" x2="440">
+        <stop stop-color="#ffe6ed" /><stop offset=".36" stop-color="#fffafb" />
+        <stop offset=".64" stop-color="#fafeff" /><stop offset="1" stop-color="#dcf9fb" />
+      </linearGradient>
+      <linearGradient id="title-halo" gradientUnits="userSpaceOnUse" x1="0" x2="440">
+        <stop stop-color="#ff6f95" /><stop offset=".42" stop-color="#ffe3ea" />
+        <stop offset=".58" stop-color="#e0fcff" /><stop offset="1" stop-color="#3fe0e6" />
+      </linearGradient>
+      {[['title-light', 175, .92], ['title-bloom', 210, .8]].map(([id, radius, strength]) => (
+        <radialGradient id={id} class="lamp" gradientUnits="userSpaceOnUse" cx="220" cy="82" r={radius}>
+          <stop stop-color="#fff" stop-opacity={strength} />
+          <stop offset=".5" stop-color="#fff" stop-opacity={Number(strength) * .55} />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+      ))}
+      <linearGradient id="title-front" x2="0" y2="1">
+        <stop offset=".34" stop-color="#fff" stop-opacity="0" />
+        <stop offset=".5" stop-color="#fff" />
+      </linearGradient>
+      <filter id="title-blur" x="-15%" y="-60%" width="130%" height="220%">
+        <feGaussianBlur stdDeviation="6.5" />
+      </filter>
+      {letters.map((_, i) => (
+        <mask id={`title-flood-${i}`} maskUnits="userSpaceOnUse" x="-20" y="-30" width="490" height="170">
+          <rect class="flood" x="-20" y="-190" width="490" height="420" fill="url(#title-front)" />
+        </mask>
+      ))}
+    </defs>
+    <g transform="translate(2 3)">
+      <g class="bloom" filter="url(#title-blur)">
+        {letters.map(d => (
+          <g fill-rule="evenodd">
+            <path d={d} fill="url(#title-halo)" fill-opacity=".72" />
+            <path d={d} fill="url(#title-bloom)" />
+          </g>
+        ))}
+      </g>
+      {letters.map(d => (
+        <g class="letter" fill-rule="evenodd">
+          <g class="face">
+            <path d={d} fill="url(#title-tint)" />
+            <path d={d} fill="url(#title-light)" />
+          </g>
+          <path class="trace" d={d} pathLength="1" />
+        </g>
+      ))}
+    </g>
+    <g class="studio" transform="translate(149.7 139.1) scale(.9966)">
+      {small.map(d => <path d={d} />)}
+    </g>
+  </svg>
+</h1>
+
+<style>
+  h1 { width: var(--studio-title-width); margin: 0 auto; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .bloom > g { stroke: white; stroke-width: 0; }
+  .studio { fill: none; stroke: white; stroke-width: 1.45; filter: drop-shadow(0 0 1.5px #fff8); }
+  .trace {
+    fill: none;
+    stroke: white;
+    stroke-width: 1.5;
+    stroke-dasharray: 1 1;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-opening])) h1 { animation: appear .7s ease-out backwards; }
+    @keyframes appear { from { opacity: 0; } }
+  }
+  @media (forced-colors: active) {
+    .face path { fill: CanvasText; }
+    .studio { stroke: CanvasText; }
+  }
+</style>
+
+<script>
+  import { lightTitle } from './title-light';
+  lightTitle(document.querySelector<HTMLElement>('.hero-title')!);
+</script>

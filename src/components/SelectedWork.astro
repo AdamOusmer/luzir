@@ -1,26 +1,26 @@
 ---
-import { projects } from './studio';
+import { projects, projectPath } from './studio';
 import PreviewParticles from './PreviewParticles.astro';
 ---
 <section id="work" aria-labelledby="work-heading">
   <div class="gallery">
     <h2 id="work-heading">Selected projects</h2>
     <div class="list">
-      {projects.map(({ name, href, category }, index) => (
-        <a class="project" href={href}>
+      {projects.map((project, index) => (
+        <a class="project" href={projectPath(project)}>
           <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-          <div class="title"><strong>{name}</strong></div>
-          <span>{category}</span>
+          <div class="title"><strong>{project.name}</strong></div>
+          <span>{project.category}</span>
         </a>
       ))}
     </div>
     <PreviewParticles />
     <div class="window">
-      {projects.map(({ name, href, image }) => (
-        <a class="preview" href={href} inert aria-label={`Visit ${name}`}>
-          <img src={image.src} width={image.width} height={image.height}
-            loading="lazy" decoding="async" alt={`${name} homepage`} />
-          <span>Visit website</span>
+      {projects.map(project => (
+        <a class="preview" href={projectPath(project)} inert aria-label={`View ${project.name}`}>
+          <img src={project.image.src} width={project.image.width} height={project.image.height}
+            loading="lazy" decoding="async" alt={`${project.name} homepage`} />
+          <span>View project</span>
         </a>
       ))}
     </div>

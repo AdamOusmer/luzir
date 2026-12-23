@@ -1,0 +1,95 @@
+---
+import '../pearl-wave.css';
+import Exhibit from './Exhibit.astro';
+import Button from '../ui/Button.astro';
+import { projectPath, type Project } from '../studio';
+
+interface Props { project: Project; opening?: boolean; label?: string }
+const { project, opening, label = 'View project' } = Astro.props;
+const Heading = opening ? 'h1' : 'h2';
+const path = projectPath(project);
+---
+<article class:list={['poster', { opening }]} style={`--ground:${project.ground}`}>
+  <div class="content">
+    <Exhibit slug={project.slug} />
+    <header>
+      <Heading class:list={{ 'pearl-wave illuminate': opening }}>
+        {opening ? project.name : (
+          <a href={path}>{project.name}</a>
+        )}
+      </Heading>
+      <div class="about">
+        <p>{project.summary}</p>
+        {opening
+          ? <Button href={project.site}>Visit website</Button>
+          : <span class="cue" aria-hidden="true">{label}</span>}
+      </div>
+    </header>
+  </div>
+</article>
+
+<style>
+  /* Opening a poster lands on the same poster, so the two pages cross-fade as one. */
+  @view-transition { navigation: auto; }
+  .poster {
+    position: relative;
+    box-sizing: border-box;
+    height: 100dvh;
+    min-height: 480px;
+    overflow: clip;
+    isolation: isolate;
+    border-radius: calc(var(--frame-radius) + var(--frame-width)) calc(var(--frame-radius) + var(--frame-width)) 0 0;
+    corner-shape: var(--frame-shape, round);
+    background: var(--ground);
+    color: white;
+  }
+  .content { height: 100%; }
+  header {
+    display: grid;
+    grid-template-columns: 1fr min(29vw, 25rem);
+    align-items: start;
+    gap: 4vw;
+    padding: max(96px, 14svh) max(20px, 5vw) 0;
+  }
+  h1, h2 {
+    margin: 0;
+    font: 400 min(9.4vw, 17svh)/1.12 var(--font-display);
+    letter-spacing: -.04em;
+  }
+  .pearl-wave { justify-self: start; padding: 0 .08em .12em; margin: 0 -.08em -.12em; }
+  .about { padding-top: min(1.9vw, 3.4svh); }
+  p {
+    margin: 0 0 1.1em;
+    font: 400 clamp(16px, 1.4vw, 21px)/1.45 var(--font-studio);
+    letter-spacing: -.012em;
+    text-wrap: pretty;
+  }
+  a { color: inherit; text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  a:focus-visible { outline: none; }
+  a:focus-visible::after { outline: 2px solid white; outline-offset: -20px; border-radius: 24px; }
+  .cue {
+    display: inline-block;
+    padding-bottom: .25em;
+    font: 400 clamp(15px, 1.15vw, 18px)/1.3 var(--font-studio);
+    background:
+      linear-gradient(90deg, #ffacc5, white 50%, #9affff) left bottom / var(--cue, 0%) 1px no-repeat,
+      linear-gradient(#ffffff66, #ffffff66) left bottom / 100% 1px no-repeat;
+  }
+  .poster:has(a:focus-visible) { --cue: 100%; }
+  @media (hover: hover) { .poster:has(a:hover) { --cue: 100%; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .cue { transition: background-size .55s cubic-bezier(.22,.72,.14,1); }
+    .content {
+      transform: translateY(calc(-5svh * var(--recede, 0))) scale(calc(1 - .055 * var(--recede, 0)));
+      opacity: calc(1 - .5 * var(--recede, 0));
+    }
+    .pearl-wave { background: var(--wave); background-clip: text; color: transparent; }
+  }
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) {
+    header { grid-template-columns: 1fr; gap: 1.6svh; padding: max(92px, 13svh) 8vw 0; }
+    h1, h2 { font-size: min(15.5vw, 11svh); }
+    .about { max-width: 26rem; padding-top: 0; }
+  }
+  @media (forced-colors: active) { .pearl-wave { color: CanvasText; } }
+</style>

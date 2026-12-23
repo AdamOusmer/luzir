@@ -1,0 +1,47 @@
+---
+import './pearl-wave.css';
+---
+<section id="vitrine" aria-label="What we make">
+  <p class="pearl-wave">We work on <br />the part you <br />remember.</p>
+  <p class="pearl-wave">Websites, apps, <br />and everything <br />beneath the surface.</p>
+</section>
+
+<style>
+  section {
+    position: relative;
+    display: grid;
+    grid-auto-rows: 100dvh;
+    align-items: center;
+    padding-inline: 9vw;
+    color: white;
+  }
+  /* Scrolls with About, then its last line rests under the incoming footer. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    section { position: sticky; top: var(--work-top, 0px); }
+  }
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    section { background: linear-gradient(60deg, #401527, #102c36); }
+  }
+  p {
+    margin: 0;
+    justify-self: start;
+    font: 400 min(7.4vw, 14svh, 144px)/1.06 var(--font-display);
+    letter-spacing: -.04em;
+  }
+  p:last-child { justify-self: end; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    @supports (background-clip: text) {
+      p {
+        padding-block: .12em;
+        background-image: var(--wave);
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 .05em #ffffff5c) drop-shadow(0 0 .16em #d5eeff38);
+      }
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    section { padding-inline: 7vw; }
+    p { font-size: min(9.2vw, 9svh); }
+  }
+</style>

@@ -1,0 +1,18 @@
+/* `data-opening` is "dark" until the hero shader draws, then "lit".
+   It stays "done" so returning to the hero never replays an entrance. */
+html[data-opening='dark'] :is(header .intro, header aside, nav[aria-label='Main']) { opacity: 0; }
+html[data-opening='dark'] :is(header, nav[aria-label='Main']) * { animation: none; }
+
+html[data-opening='lit'] {
+  .intro { animation: opening-settle 2.1s cubic-bezier(.16, .74, .2, 1) backwards; }
+  header aside > * { animation: opening-rise .9s cubic-bezier(.19, .8, .19, 1) 1.5s backwards; }
+  header aside > :first-child { animation-delay: 1.62s; }
+  header aside > :last-child { animation-delay: 1.62s; }
+  nav[aria-label='Main'] { animation: opening-drop .9s cubic-bezier(.18, .78, .21, 1) 1.4s backwards; }
+}
+
+html[data-opening='done'] :is(.intro, header aside > *, nav[aria-label='Main']) { animation: none; }
+
+@keyframes opening-settle { from { transform: translateY(-48.5%) scale(1.035); } }
+@keyframes opening-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes opening-drop { from { opacity: 0; translate: 0 -18px; } }

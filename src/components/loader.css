@@ -1,0 +1,89 @@
+.loader { display: none; }
+
+html[data-loading] .loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+}
+html[data-loading='on'] { overflow: hidden; }
+html[data-loading='on'] main * { animation-play-state: paused !important; }
+html[data-loading='leaving'] .loader { pointer-events: none; }
+
+/* Matches the first unlit frame of light.frag. */
+.loader::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0d050a;
+  transition: opacity .7s ease-out;
+}
+html[data-loading='leaving'] .loader::before { opacity: 0; }
+
+/* Rose and turquoise light spills from the wings as they open. */
+.loader .glow {
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(42vmax 34vmax at calc(50% - 15vmax) 50%, #a92f5257, #7a243c24 52%, transparent),
+    radial-gradient(42vmax 34vmax at calc(50% + 15vmax) 50%, #11838857, #0f5b6324 52%, transparent);
+  opacity: var(--share, 0);
+  transform: scale(calc(.5 + .5 * var(--share, 0)));
+  transition: opacity 1.3s cubic-bezier(.3, .1, .2, 1), transform 1.5s cubic-bezier(.3, .1, .2, 1);
+}
+html[data-loading='leaving'] .loader .glow { opacity: 0; transition-duration: .8s; }
+
+/* Digits as large as the project names on the Work page, lit from the butterfly's side. */
+.loader .digit {
+  --size: min(84svh, 46vw);
+  position: absolute;
+  top: calc(50% - .5em);
+  width: .8em;
+  height: 1em;
+  overflow: clip;
+  font: 400 var(--size)/1 var(--font-display);
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  color: var(--tint);
+  opacity: calc(.34 + .66 * var(--share, 0));
+  mask: linear-gradient(transparent 3%, #000 20% 80%, transparent 97%), linear-gradient(var(--from), #000 20%, #0004 95%);
+  mask-composite: intersect;
+  transition: opacity 1.2s ease-out;
+}
+.loader .digit > div {
+  transform: translateY(calc(var(--stop, 0) * -1em));
+  transition: transform 1.05s var(--wait, 0s) cubic-bezier(.72, 0, .14, 1);
+}
+.loader .digit span { display: block; height: 1em; }
+.loader .left { --tint: #ffd3de; --from: 270deg; left: calc(23% - .4em); }
+.loader .middle { --tint: #ffeef4; left: calc(50% - .4em); --wait: .05s; opacity: calc(.42 * var(--share, 0)); }
+.loader .middle { mask: linear-gradient(transparent 3%, #000 20% 80%, transparent 97%); }
+.loader .right { --tint: #cdf6f7; --from: 90deg; left: calc(77% - .4em); --wait: .1s; }
+@media (max-aspect-ratio: 1/1) {
+  .loader .digit { --size: min(44svh, 88vw); }
+  .loader .left { top: 3svh; left: calc(27% - .4em); --from: 180deg; }
+  .loader .left, .loader .right { mask: linear-gradient(transparent 3%, #000 20% 80%, transparent 97%); }
+  .loader .right { top: auto; bottom: 3svh; left: calc(73% - .4em); }
+}
+:is(.loader.marking, html[data-loading='leaving'] .loader) .digit {
+  opacity: 0;
+  transition: opacity .6s .1s ease-in;
+  > div { transform: translateY(-5em); transition-duration: .9s; }
+}
+
+.loader canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .9s ease-out;
+}
+.loader canvas.shown { opacity: 1; }
+/* The mark gives its light to the page. */
+html[data-loading='leaving'] .loader canvas {
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity .5s ease-in-out, transform .7s ease-out;
+}

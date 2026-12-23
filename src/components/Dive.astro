@@ -1,7 +1,7 @@
 ---
 import HeroBackground from './hero/HeroBackground.astro';
 import StudioHero from './hero/StudioHero.astro';
-import SelectedWork from './SelectedWork.astro';
+import StudioVitrine from './StudioVitrine.astro';
 import StudioIntro from './StudioIntro.astro';
 ---
 
@@ -14,7 +14,7 @@ import StudioIntro from './StudioIntro.astro';
   </div>
   <div class="descent" aria-hidden="true"></div>
   <div id="studio" aria-hidden="true"></div>
-  <SelectedWork />
+  <StudioVitrine />
 </div>
 
 <style>
@@ -33,17 +33,17 @@ import StudioIntro from './StudioIntro.astro';
   }
   .viewport > :global(*) { grid-area: 1 / 1; }
   .viewport > :global(:first-child) { z-index: 1; }
-  /* The sky spans About and Work. Only the footer overlaps the end of this track. */
+  /* The sky spans About and the vitrine. Only the footer overlaps the end of this track. */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .dive {
-      --footer-clearance: clamp(120px, 28svh, 320px);
-      margin-bottom: -100dvh;
+      /* The layout supplies the clearance. Extend the sticky track through it. */
+      --overlap: calc(100dvh + var(--footer-clearance));
+      margin-bottom: calc(-1 * var(--overlap));
     }
-    /* Absorb the last part of a scroll gesture before the footer enters. */
     .dive::after {
       content: '';
       display: block;
-      height: calc(100dvh + var(--footer-clearance));
+      height: var(--overlap);
       pointer-events: none;
     }
   }
@@ -57,27 +57,18 @@ import StudioIntro from './StudioIntro.astro';
 
 <script>
   import { waterStart, surfaceEnd } from './scene';
-  import Lenis from 'lenis';
+  import { lenis } from '../layouts/scroll';
   import { journey } from './journey';
 
-  // Lenis only schedules animation frames while easing. Keep touch native.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let lenis: Lenis | undefined;
-  function syncScrolling() {
-    lenis?.destroy();
-    lenis = reduced.matches ? undefined : new Lenis({
-      autoRaf: true, lerp: .068,
-      prevent: node => node instanceof HTMLDialogElement,
-    });
-  }
   function followLink(event: MouseEvent) {
     if (!lenis || event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href="#work"], a[href="#studio"], a[href="#top"]');
+    const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('a[href="#studio"], a[href="#top"]');
     if (!link) return;
     event.preventDefault();
-    // The studio anchor ends the sticky scene, before the projects.
-    const target = link.hash === '#work' ? workStart : link.hash === '#top' ? 0 : start + distance;
+    // The studio anchor ends the sticky scene, before the vitrine.
+    const target = link.hash === '#top' ? 0 : start + distance;
     const fraction = Math.min(1, Math.abs(target - scrollY) / Math.max(1, distance));
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     lenis.scrollTo(target, {
@@ -86,12 +77,8 @@ import StudioIntro from './StudioIntro.astro';
     });
   }
   document.addEventListener('click', followLink);
-  syncScrolling();
-  reduced.addEventListener('change', syncScrolling);
   document.addEventListener('astro:before-swap', () => {
     document.removeEventListener('click', followLink);
-    reduced.removeEventListener('change', syncScrolling);
-    lenis?.destroy();
   }, { once: true });
 
   const dive = document.querySelector<HTMLElement & { progress?: number }>('.dive')!;
@@ -101,18 +88,18 @@ import StudioIntro from './StudioIntro.astro';
   const background = viewport.querySelector('.hero-background')!;
   const hero = viewport.querySelector('header')!;
   const intro = viewport.querySelector('section')!;
-  const work = document.getElementById('work')!;
-  const motion = journey(dive, work, document.getElementById('contact')!);
+  const work = document.getElementById('vitrine')!;
+  const motion = journey(dive, work);
   let start = 0;
   let distance = 0;
-  let workStart = 0;
   let lastExit = -1;
   function update() {
     const scroll = scrollY;
     const value = distance > 0 ? Math.min(1, Math.max(0, (scroll - start) / distance)) : 0;
-    // About moves at the same speed as the incoming gallery.
-    const exit = Math.min(innerHeight, Math.max(0, scroll - start - distance));
-    motion.update(scroll, value, exit, reduced.matches);
+    // About moves at the same speed as the incoming section.
+    const past = Math.max(0, scroll - start - distance);
+    const exit = Math.min(innerHeight, past);
+    motion.update(value, past, reduced.matches);
     if (exit !== lastExit) {
       intro.style.transform = !reduced.matches && exit ? `translateY(-${exit}px)` : '';
       lastExit = exit;
@@ -139,9 +126,8 @@ import StudioIntro from './StudioIntro.astro';
     const bounds = dive.getBoundingClientRect();
     start = scrollY + bounds.top;
     distance = descent.offsetHeight;
-    workStart = start + distance + viewport.getBoundingClientRect().height;
     motion.measure();
-    // On short screens show the final row before holding the gallery in place.
+    // On short screens show the end before holding the section in place.
     work.style.setProperty('--work-top', Math.min(0, innerHeight - work.offsetHeight) + 'px');
     update();
   });

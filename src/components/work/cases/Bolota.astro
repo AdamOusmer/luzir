@@ -1,0 +1,72 @@
+---
+import CaseSection from '../CaseSection.astro';
+import bolotas from '../bolotas.json';
+---
+<CaseSection title="The same name always gets the same face">
+  <p>Every app that lets people pick a name eventually needs a picture to put next to it. Bolota draws one from the name itself, so there is nothing to upload and no request to another service.</p>
+  <p>The name decides the shape, the colours and where the eyes sit. It comes out identical on every device.</p>
+  <ul slot="figure" class="faces">
+    {bolotas.faces.slice(0, 10).map(({ name, svg }) => (
+      <li><svg class="face" viewBox="8 8 86 84" aria-hidden="true" set:html={svg} /><code>{name}</code></li>
+    ))}
+  </ul>
+</CaseSection>
+
+<CaseSection title="It keeps its face when the mood changes">
+  <p>An expression changes the eyes and keeps the shape. A person’s avatar can look happy or half asleep and still be recognisably theirs.</p>
+  <ul slot="figure" class="faces poses">
+    {bolotas.poses.map(({ name, svg }) => (
+      <li><svg viewBox="8 8 86 84" aria-hidden="true" set:html={svg} /><span>{name}</span></li>
+    ))}
+  </ul>
+</CaseSection>
+
+<CaseSection title="One function, no dependencies">
+  <p>Bolota is on npm under the MIT license. Give it a string and it returns SVG, on the server or in the browser. A separate engine adds the movement.</p>
+  <p>It builds on two open-source projects: the drawing comes from <a href="https://github.com/Alain00/blobatar">blobatar</a> and the animation from <a href="https://github.com/jeremy-prt/bloub">bloub</a>. Bolota joins them, so each face keeps its own shape while it moves.</p>
+  <pre slot="figure"><code><i>import</i> {'{ bolota }'} <i>from</i> <b>"@luzir/bolota"</b>;{'\n\n'}bolota(<b>"Montréal"</b>);</code></pre>
+</CaseSection>
+
+<style>
+  .faces {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: clamp(28px, 6svh, 64px) 4vw;
+    text-align: center;
+  }
+  svg { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+  li :is(code, span) { font: 400 clamp(14px, 1.1vw, 18px)/1.3 var(--font-studio); color: #ffffffc7; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    svg { scale: calc(.5 + .5 * var(--pop, 1)); opacity: var(--pop, 1); transform-origin: center bottom; }
+    li:nth-child(5n+1) { --late: 0; } li:nth-child(5n+2) { --late: .08; } li:nth-child(5n+3) { --late: .16; }
+    li:nth-child(5n+4) { --late: .24; } li:nth-child(5n) { --late: .32; }
+    li { --pop: clamp(0, (var(--figure, 1) - var(--late)) * 1.6, 1); }
+  }
+  .poses { grid-template-columns: repeat(9, 1fr); gap: 2vw; }
+  .poses span { text-transform: capitalize; }
+  pre {
+    margin: 0;
+    padding: clamp(24px, 4vw, 60px);
+    overflow-x: auto;
+    border-radius: 20px;
+    background: #1b1c23;
+    font: 400 clamp(15px, 1.7vw, 27px)/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+    color: #ece6dc;
+  }
+  pre code { font: inherit; }
+  i { font-style: normal; color: #b8b0a4; }
+  b { font-weight: 400; color: #ffb8c0; }
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) {
+    .faces:not(.poses) { grid-template-columns: repeat(2, 1fr); }
+    @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    svg { scale: calc(.5 + .5 * var(--pop, 1)); opacity: var(--pop, 1); transform-origin: center bottom; }
+    li:nth-child(5n+1) { --late: 0; } li:nth-child(5n+2) { --late: .08; } li:nth-child(5n+3) { --late: .16; }
+    li:nth-child(5n+4) { --late: .24; } li:nth-child(5n) { --late: .32; }
+    li { --pop: clamp(0, (var(--figure, 1) - var(--late)) * 1.6, 1); }
+  }
+  .poses { grid-template-columns: repeat(3, 1fr); gap: 24px 5vw; }
+  }
+</style>

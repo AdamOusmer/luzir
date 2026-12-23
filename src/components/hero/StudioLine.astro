@@ -10,7 +10,7 @@
     letter-spacing: -.012em;
   }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    studio-line:not(.ready) { animation: fallback .2s 2s backwards; }
+    studio-line:not(.ready) { animation: fallback .2s 2.8s backwards; }
     @keyframes fallback { from { opacity: 0; } }
   }
   .accessible {
@@ -220,13 +220,17 @@
         timer = window.setTimeout(() => write(true), fadeMs);
       };
       const sync = () => {
+        if (document.documentElement.dataset.loading === 'on') {
+          window.addEventListener('loader:leave', sync, { once: true });
+          return;
+        }
         if (first && !reduced.matches && !document.hidden && this.getClientRects().length) {
           first = false;
           this.classList.add('typing');
           timer = window.setTimeout(() => {
             write(false, true);
             this.classList.add('ready');
-          }, 980);
+          }, document.documentElement.dataset.opening ? 1650 : 980);
           return;
         }
         first = false;

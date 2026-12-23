@@ -1,7 +1,7 @@
 ---
-interface Props { atmosphere?: boolean }
+interface Props { atmosphere?: boolean; mist?: boolean }
 ---
-<canvas class:list={['light-field', { atmosphere: Astro.props.atmosphere }]}></canvas>
+<canvas class:list={['light-field', { atmosphere: Astro.props.atmosphere || Astro.props.mist, mist: Astro.props.mist }]}></canvas>
 
 <style>
   .light-field {
@@ -13,6 +13,7 @@ interface Props { atmosphere?: boolean }
 
 <script>
   import { illuminate } from './illuminate';
+  import { stage } from '../travel/stage';
 
   const lazy = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -23,6 +24,6 @@ interface Props { atmosphere?: boolean }
   }, { rootMargin: '95% 0px' });
   document.querySelectorAll<HTMLCanvasElement>('canvas.light-field').forEach(canvas => {
     if (canvas.classList.contains('atmosphere')) lazy.observe(canvas);
-    else illuminate(canvas);
+    else stage(() => illuminate(canvas));
   });
 </script>

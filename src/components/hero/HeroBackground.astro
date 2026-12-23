@@ -15,6 +15,7 @@ import LightField from './LightField.astro';
       radial-gradient(ellipse at 75% 37%, #6ce6e2, #11787b88 25%, transparent 50%),
       linear-gradient(155deg, #210e18, #3c4a4e 48%, #3a1824 80%);
   }
+  :global(html[data-opening='dark']) .hero-background { background: #0d050a; }
   @media (prefers-reduced-motion: no-preference) {
     .hero-background :global(canvas) {
       transform-origin: 63% 79%;

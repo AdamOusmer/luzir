@@ -1,0 +1,45 @@
+---
+import '../pearl-wave.css';
+interface Props { title: string }
+---
+<section>
+  <h2 class="pearl-wave">{Astro.props.title}</h2>
+  <div class="text"><slot /></div>
+  {Astro.slots.has('figure') && <div class="figure"><slot name="figure" /></div>}
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: clamp(36px, 7svh, 80px) 5vw;
+    margin-top: clamp(96px, 20svh, 220px);
+  }
+  h2 {
+    margin: 0;
+    font: 400 clamp(32px, 4vw, 66px)/1.08 var(--font-display);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .text {
+    max-width: 34em;
+    font: 400 clamp(17px, 1.35vw, 21px)/1.55 var(--font-studio);
+    color: #ffffffd9;
+  }
+  .text :global(p) { margin: 0 0 1em; text-wrap: pretty; }
+  .text :global(p:last-child) { margin-bottom: 0; }
+  .text :global(a) { color: white; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  .text :global(code) { font-size: .92em; color: white; }
+  .figure { grid-column: 1 / -1; min-width: 0; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    h2 { justify-self: start; padding: .1em .1em .2em; margin: -.1em -.1em -.2em; background: var(--wave); background-clip: text; color: transparent; }
+    h2:not(:global(.illuminate)) { opacity: 0; }
+    .text { translate: 0 calc(5svh * (1 - var(--enter, 1))); opacity: var(--enter, 1); }
+    .figure { translate: 0 calc(9svh * (1 - var(--figure, 1))); }
+  }
+  @media (forced-colors: active) { h2 { color: CanvasText; } }
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) {
+    section { grid-template-columns: 1fr; row-gap: 24px; }
+    .figure { margin-top: 12px; }
+  }
+</style>

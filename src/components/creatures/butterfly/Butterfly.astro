@@ -1,0 +1,50 @@
+---
+interface Props {
+  /** Keep the butterfly centered instead of letting it cross the canvas. */
+  follow?: boolean;
+}
+const { follow } = Astro.props;
+const controls = `butterfly-${crypto.randomUUID()}`;
+---
+<canvas
+  class="flight"
+  data-follow={follow}
+  tabindex="0"
+  role="img"
+  aria-label="A butterfly with translucent silk wings flying through rose and teal mist"
+  aria-describedby={controls}
+></canvas>
+<p id={controls}>Drag or use the arrow keys to turn the view. Press Space to pause or resume.</p>
+
+<style>
+  .flight {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity .9s ease-out;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .flight:active { cursor: grabbing; }
+  .flight:global(.ready) { opacity: 1; }
+  .flight:focus-visible { outline: 1px solid #fff9; outline-offset: -14px; }
+  p {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) { .flight { transition: none; } }
+</style>
+
+<script>
+  import { mountButterfly } from './mount.js';
+  const stops = Array.from(document.querySelectorAll<HTMLCanvasElement>('canvas.flight'), mountButterfly);
+  document.addEventListener('astro:before-swap', () => {
+    for (const stop of stops) stop?.();
+  }, { once: true });
+</script>

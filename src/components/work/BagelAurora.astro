@@ -1,0 +1,90 @@
+---
+const eye = (x: number, y: number, w: number, h: number, turn: number) =>
+  ({ x: x - w / 2, y: y - h / 2, width: w, height: h, rx: w / 2, transform: `rotate(${turn} ${x} ${y})` });
+---
+<div class="aurora">
+  <canvas></canvas>
+  <div class="trio">
+    <svg class="jade" viewBox="16 14 70 74">
+      <defs><linearGradient id="bagel-jade" gradientUnits="userSpaceOnUse" x1="34" y1="20" x2="55" y2="86"><stop stop-color="#cde5dc"/><stop offset=".15" stop-color="#86bbac"/><stop offset=".49" stop-color="#62a593"/><stop offset=".92" stop-color="#2f735f"/><stop offset="1" stop-color="#62a593"/></linearGradient></defs>
+      <g>
+        <path fill="url(#bagel-jade)" d="M83.16 49.85C84.07 57.97 80.22 71.62 73.22 77.44C66.23 83.25 49.51 87.35 41.19 84.73C32.86 82.12 26.94 69.87 23.25 61.76C19.57 53.65 16.01 43.5 19.08 36.06C22.16 28.62 33.6 18.32 41.71 17.1C49.81 15.87 60.81 23.26 67.72 28.72C74.63 34.18 82.24 41.73 83.16 49.85Z"/>
+        <g class="eyes"><g><rect {...eye(42.3, 51.7, 7.7, 15.5, -5.7)}/><rect {...eye(59.2, 51, 7, 15, -5.4)}/></g></g>
+      </g>
+    </svg>
+    <svg class="cream" viewBox="22 16 56 67">
+      <defs><linearGradient id="bagel-cream" gradientUnits="userSpaceOnUse" x1="29" y1="29" x2="53" y2="85"><stop stop-color="#f6efe1"/><stop offset=".48" stop-color="#eadbbd"/><stop offset=".93" stop-color="#d8bf91"/><stop offset="1" stop-color="#eadbbd"/></linearGradient></defs>
+      <g>
+        <g fill="url(#bagel-cream)"><path d="M30.16 40.35L46.97 20.37Q49.71 17.12 52.44 20.37L69.25 40.35Z"/><path d="M75.07 56.27C75.07 70.05 63.72 81.23 49.71 81.23C35.7 81.23 24.34 70.05 24.34 56.27C24.34 42.48 35.7 31.31 49.71 31.31C63.72 31.31 75.07 42.48 75.07 56.27Z"/></g>
+        <g class="eyes"><g><rect {...eye(48, 58.6, 4.9, 9.7, -12)}/><rect {...eye(61.5, 56.4, 4.3, 8.4, -12)}/></g></g>
+      </g>
+    </svg>
+    <svg class="pearl" viewBox="23 23 56 56">
+      <defs><linearGradient id="bagel-pearl" gradientUnits="userSpaceOnUse" x1="33" y1="24" x2="60" y2="78"><stop stop-color="#f4f4f5"/><stop offset=".57" stop-color="#f6efe1"/><stop offset="1" stop-color="#d8bf91"/></linearGradient></defs>
+      <g>
+        <g fill="url(#bagel-pearl)">
+          {[[30.06, 41.17], [43, 29.36], [60.49, 30.16], [72.3, 43.09], [71.51, 60.59], [58.57, 72.4], [41.08, 71.61], [29.27, 58.67]].map(([cx, cy]) => <circle cx={cx} cy={cy} r="4.97"/>)}
+          <path d="M73.6 50.88C73.6 63.3 63.94 72.43 50.79 72.43C37.63 72.43 27.97 63.3 27.97 50.88C27.97 38.46 37.63 29.34 50.79 29.34C63.94 29.34 73.6 38.46 73.6 50.88Z"/>
+        </g>
+        <g class="eyes"><g><rect {...eye(47.4, 47.8, 4.8, 12.9, -3.6)}/><rect {...eye(60.6, 46.4, 4.4, 11.7, -3.6)}/></g></g>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .aurora {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 34% 30% at 28% 78%, #7a603c80, transparent),
+      radial-gradient(ellipse 34% 34% at 64% 74%, #2f735f99, transparent), #18181b;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .trio {
+    --u: min(47svh, 84vw);
+    position: absolute;
+    left: 50%;
+    bottom: 8.5svh;
+    width: var(--u);
+    height: calc(var(--u) * .8);
+    margin-left: calc(var(--u) * -.5);
+    container-type: size;
+  }
+  svg { position: absolute; overflow: visible; }
+  .jade { width: 46.6%; left: 36.4%; bottom: 8.5%; }
+  .cream { width: 32.8%; left: 13.6%; bottom: 3%; }
+  .pearl { width: 22.2%; left: 63.4%; bottom: -2%; }
+  .eyes { fill: #18181b; }
+  .eyes > g { transform-box: fill-box; transform-origin: center; }
+  svg > g { transform-box: fill-box; transform-origin: center bottom; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    svg { opacity: 0; }
+    .arrived svg { opacity: 1; animation: land .95s var(--late, 0s) backwards; }
+    .cream { --late: .12s; --pace: 3.1s; --wait: -1.2s; }
+    .pearl { --late: .26s; --pace: 2.7s; --wait: -2.9s; }
+    svg > g { animation: breathe var(--pace, 3.6s) ease-in-out infinite alternate; }
+    .eyes > g { animation: blink 4.4s var(--wait, 0s) infinite; }
+    svg:global(.hop) > g { animation: hop .62s; }
+    @keyframes land {
+      from { opacity: 0; transform: translateY(-46cqh) scale(.9, 1.12); animation-timing-function: cubic-bezier(.5,0,.9,.6); }
+      42% { opacity: 1; transform: translateY(0) scale(1.13, .84); transform-origin: center bottom; animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+      62% { transform: translateY(-7cqh) scale(.97, 1.04); animation-timing-function: cubic-bezier(.5,0,.8,.6); }
+      80% { transform: translateY(0) scale(1.04, .96); }
+      to { transform: none; }
+    }
+    @keyframes breathe { to { transform: scale(1.018, .982); } }
+    @keyframes hop {
+      18% { transform: scale(1.1, .87); }
+      48% { transform: translateY(-20%) scale(.95, 1.07); }
+      78% { transform: scale(1.06, .93); }
+    }
+    @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.08); } }
+  }
+</style>
+
+<script>
+  import { aurora } from './aurora';
+  import { stage } from '../travel/stage';
+  document.querySelectorAll<HTMLElement>('.aurora').forEach(element => stage(() => aurora(element)));
+</script>

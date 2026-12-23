@@ -1,6 +1,8 @@
 ---
 import ButtonText from '../ui/ButtonText.astro';
 import HeroActions from './HeroActions.astro';
+interface Props { next?: { href: string; label: string } }
+const { next = { href: '#studio', label: 'About the studio' } } = Astro.props;
 ---
 <aside>
   <span>
@@ -8,7 +10,7 @@ import HeroActions from './HeroActions.astro';
     Montréal, CA <time></time>
   </span>
   <HeroActions />
-  <a class="dive-link" href="#studio"><ButtonText>About the studio</ButtonText></a>
+  <a class="dive-link" href={next.href}><ButtonText>{next.label}</ButtonText></a>
 </aside>
 <style>
   aside {

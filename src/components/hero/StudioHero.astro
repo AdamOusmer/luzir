@@ -1,14 +1,27 @@
 ---
+import './opening.css';
 import StudioTitle from './StudioTitle.astro';
+import HeroTitle from './HeroTitle.astro';
 import StudioLine from './StudioLine.astro';
 import HeroFooter from './HeroFooter.astro';
 interface Props { preview?: boolean; compareFonts?: boolean }
 const { preview, compareFonts } = Astro.props;
 ---
 
+{!preview && <script is:inline>
+  (() => {
+    const root = document.documentElement;
+    if (!root.dataset.loading || scrollY || !['', '#top'].includes(location.hash)) return;
+    root.dataset.opening = 'dark';
+    addEventListener('loader:leave', () => {
+      setTimeout(() => { if (root.dataset.opening === 'dark') root.dataset.opening = 'lit'; }, 1600);
+      setTimeout(() => { root.dataset.opening = 'done'; }, 5200);
+    }, { once: true });
+  })();
+</script>}
 <header>
   <div class="intro">
-    <StudioTitle compareFonts={compareFonts} />
+    {compareFonts ? <StudioTitle compareFonts /> : <HeroTitle />}
     <StudioLine />
   </div>
   {!preview && <HeroFooter />}

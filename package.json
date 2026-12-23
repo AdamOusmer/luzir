@@ -2,14 +2,16 @@
   "name": "luzir",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": ">=22.23.4"
+    "bun": ">=1.5.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "dev": "bunx --bun astro dev",
+    "build": "bunx --bun astro build",
+    "preview": "bunx --bun astro preview",
+    "test": "bun test",
+    "astro": "bunx --bun astro"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",

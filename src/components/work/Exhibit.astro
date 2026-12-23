@@ -1,0 +1,18 @@
+---
+import type { Project } from '../studio';
+import BagelAurora from './BagelAurora.astro';
+import BolotaPile from './BolotaPile.astro';
+import TypeSample from './TypeSample.astro';
+
+interface Props { slug: Project['slug'] }
+const { slug } = Astro.props;
+---
+<div class="exhibit" aria-hidden="true" data-scenery>
+  {slug === 'itsbagelbot' && <BagelAurora />}
+  {slug === 'bolota' && <BolotaPile />}
+  {slug === 'luzir-type' && <TypeSample />}
+</div>
+
+<style>
+  .exhibit { position: absolute; inset: 0; z-index: -1; }
+</style>

@@ -1,15 +1,11 @@
 ---
 import Button from './ui/Button.astro';
-import { projectLink } from './studio';
+import { projectLink, services } from './studio';
 
 const panels = [
   {
     id: 'services', title: 'Services',
-    entries: [
-      { name: 'Web design & development', text: 'Responsive websites with custom typography, illustration, and motion.' },
-      { name: 'Product development', text: 'Interactive prototypes, web apps, and dashboards built around the tasks your users do every day.' },
-      { name: 'Backend engineering', text: 'APIs, real-time integrations, and deployment infrastructure for your product.' },
-    ],
+    entries: services,
   },
 ];
 ---
@@ -25,7 +21,7 @@ const panels = [
         <p>{entry.text}</p>
       </section>
     ))}
-    <footer><Button href={projectLink}>Start a project</Button></footer>
+    <footer><Button href={Astro.routePattern === '/contact' ? '#note' : projectLink}>Start a project</Button></footer>
   </dialog>
 ))}
 
@@ -70,6 +66,7 @@ const panels = [
     button.addEventListener('click', () => panel.showModal());
   });
   document.querySelectorAll('dialog').forEach(panel => {
+    panel.querySelector('a[href="#note"]')?.addEventListener('click', () => panel.close());
     panel.addEventListener('click', event => {
       if (event.target !== panel) return;
       const rect = panel.getBoundingClientRect();

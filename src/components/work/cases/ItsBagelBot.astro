@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import CaseSection from '../CaseSection.astro';
+import songs from '../../../assets/work/itsbagelbot/song-requests.webp';
+import stats from '../../../assets/work/itsbagelbot/game-stats.webp';
+import moderation from '../../../assets/work/itsbagelbot/moderation.webp';
+
+const path = [
+  { name: 'Twitch', role: 'Sends every chat message and channel event' },
+  { name: 'Ingress', role: 'Receives, filters and publishes them. Written in Elixir' },
+  { name: 'Sesame', role: 'Runs commands, timers and moderation. Written in Go' },
+  { name: 'Outgress', role: 'Replies within Twitch’s rate limits. Written in Go' },
+];
+---
+<CaseSection title="One bot for the whole stream">
+  <p>I was running too many bots at once to get the features I wanted. ItsBagelBot puts them in one place, with a dashboard in English and French.</p>
+  <p>Viewers request songs and check game stats from chat. Streamers set up commands, timers, giveaways and loyalty points in the browser.</p>
+  <div slot="figure" class="scenes">
+    <Image src={songs} widths={[700, 1400]} sizes="(max-width: 700px) 84vw, 42vw" alt="Song request artwork: a mascot sits on a spinning record above the Spotify overlay for OBS." />
+    <Image src={stats} widths={[700, 1400]} sizes="(max-width: 700px) 84vw, 42vw" alt="Game stats artwork: three mascots stand on a podium." />
+  </div>
+</CaseSection>
+
+<CaseSection title="Built to stay up during a release">
+  <p>The bot is a set of small services that talk over NATS. Each one can be updated on its own, so a release doesn’t take the bot out of chat.</p>
+  <ol slot="figure" class="path" data-run>
+    {path.map(({ name, role }, index) => <li style={`--from:${index / path.length - .02}`}><strong>{name}</strong><span>{role}</span></li>)}
+  </ol>
+</CaseSection>
+
+<CaseSection title="Checked before it reaches chat">
+  <p>AutoMod rules and banned-word filters read incoming messages. A separate safety check reads every reply the bot sends.</p>
+  <div slot="figure" class="scenes single">
+    <Image src={moderation} widths={[700, 1350]} sizes="(max-width: 700px) 84vw, 50vw" alt="Moderation artwork: two mascots shelter under an umbrella while a spam link is removed." />
+  </div>
+</CaseSection>
+
+<style>
+  .scenes { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 5vw; }
+  .scenes.single { grid-template-columns: min(100%, 48rem); justify-content: center; }
+  img { display: block; width: 100%; height: auto; }
+  .path {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: linear-gradient(90deg, #ecd9b0, #67b39c) 0 6px / 100% 1px no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .scenes img { scale: calc(.86 + .14 * var(--figure, 1)); transform-origin: center bottom; }
+    .path { background-size: calc(100% * var(--run, 1)) 1px; }
+    li { --lit: clamp(0, (var(--run, 1) - var(--from)) * 9, 1); }
+    li::before { scale: calc(.3 + .7 * var(--lit)); }
+    strong, span { opacity: calc(.22 + .78 * var(--lit)); }
+  }
+  li { position: relative; padding: 34px 2vw 0 0; }
+  li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #a6cdb6;
+    box-shadow: 0 0 0 8px var(--ground);
+  }
+  li:first-child::before { background: #ecd9b0; }
+  li:last-child::before { background: #67b39c; }
+  strong { display: block; font: 400 clamp(22px, 2vw, 32px)/1.2 var(--font-display); letter-spacing: -.02em; }
+  span { display: block; max-width: 15em; margin-top: .5em; font-size: clamp(15px, 1.1vw, 18px); line-height: 1.45; color: #ffffffbf; }
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) {
+    .scenes { grid-template-columns: 1fr; gap: 32px; }
+    .path { grid-template-columns: 1fr; gap: 32px; background: linear-gradient(#ecd9b0, #67b39c) 6px 0 / 1px calc((100% - 48px) * var(--run, 1)) no-repeat; }
+    li { padding: 0 0 0 38px; }
+    li::before { top: 7px; }
+    span { max-width: none; }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import '../../assets/anna-luz.css';
+
+const faces = ['display', 'studio', 'anna'];
+const slots = [['R', 'Q', 'S'], ['a', 'e', 'u'], ['g', 'y', 'k'], ['&', '?', '8']];
+---
+<div class="sample">
+  <canvas></canvas>
+  <div class="letters">
+    {slots.map((glyphs, slot) => (
+      <span class="slot">
+        {glyphs.map((glyph, turn) => <span class={faces[(slot + turn) % 3]}>{glyph}</span>)}
+      </span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .sample {
+    position: absolute;
+    inset: 0;
+    color: #f5f1e8;
+    background:
+      radial-gradient(ellipse 60% 70% at 0% 82%, #7c2a3a, transparent),
+      radial-gradient(ellipse 60% 70% at 100% 82%, #0f6163, transparent);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .letters {
+    position: absolute;
+    inset: auto 3vw 1svh;
+    display: grid;
+    grid-template-columns: 1.12fr .92fr .92fr 1.12fr;
+    justify-items: center;
+    font-size: min(31vw, 53svh);
+    line-height: 1;
+  }
+  .slot { position: relative; width: 100%; height: 1.24em; overflow: clip; text-align: center; }
+  .slot span { position: absolute; inset: 0; line-height: 1.12; }
+  .slot span:not(:first-child) { visibility: hidden; }
+  .display { font-family: var(--font-display); }
+  .studio { font-family: var(--font-studio); }
+  .anna { font-family: 'Anna Luz Cut', var(--font-studio); font-weight: 600; }
+  @media (max-aspect-ratio: 1/1) {
+    .letters { grid-template-columns: 1fr 1fr; inset: auto 6vw 3svh; font-size: min(46vw, 27svh); }
+  }
+</style>
+
+<script>
+  import { typeSample } from './type-sample';
+  import { stage } from '../travel/stage';
+  document.querySelectorAll<HTMLElement>('.sample').forEach(element => stage(() => typeSample(element)));
+</script>
