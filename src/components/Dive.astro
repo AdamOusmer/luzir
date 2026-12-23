@@ -26,7 +26,8 @@ import StudioIntro from './StudioIntro.astro';
   .viewport {
     position: sticky;
     top: 0;
-    height: 100dvh;
+    /* The large viewport stays the same while mobile browser bars slide. */
+    height: 100lvh;
     display: grid;
     isolation: isolate;
     overflow: hidden;
@@ -35,8 +36,6 @@ import StudioIntro from './StudioIntro.astro';
   .viewport > :global(:first-child) { z-index: 1; }
   /* The sky spans About and the vitrine. Only the footer overlaps the end of this track. */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    /* Sliding browser bars resize the scene. The margin keeps them from moving the page below it. */
-    .viewport { margin-bottom: calc(100lvh - 100dvh); }
     .dive {
       /* The layout supplies the clearance. Extend the sticky track through it. */
       --overlap: calc(100lvh + var(--footer-clearance));
@@ -53,7 +52,7 @@ import StudioIntro from './StudioIntro.astro';
     .descent { display: none; }
     #studio { top: 100svh; }
     .viewport { position: relative; height: auto; }
-    .viewport > :global(:is(header, .hero-background)) { height: 100svh; }
+    .viewport > :global(.hero-background) { height: 100svh; }
     .viewport > :global(.ocean), .viewport > :global(section) { grid-row: 2; }
   }
 </style>
@@ -87,7 +86,7 @@ import StudioIntro from './StudioIntro.astro';
 
   const dive = document.querySelector<HTMLElement & { progress?: number }>('.dive')!;
   const ocean = dive.querySelector('.ocean');
-  const viewport = dive.firstElementChild!;
+  const viewport = dive.querySelector<HTMLElement>('.viewport')!;
   const descent = dive.querySelector<HTMLElement>('.descent')!;
   const background = viewport.querySelector('.hero-background')!;
   const hero = viewport.querySelector('header')!;
@@ -96,13 +95,14 @@ import StudioIntro from './StudioIntro.astro';
   const motion = journey(dive, work);
   let start = 0;
   let distance = 0;
+  let height = 0;
   let lastExit = -1;
   function update() {
     const scroll = scrollY;
     const value = distance > 0 ? Math.min(1, Math.max(0, (scroll - start) / distance)) : 0;
     // About moves at the same speed as the incoming section.
     const past = Math.max(0, scroll - start - distance);
-    const exit = Math.min(innerHeight, past);
+    const exit = Math.min(height, past);
     motion.update(value, past, reduced.matches);
     if (exit !== lastExit) {
       intro.style.transform = !reduced.matches && exit ? `translateY(-${exit}px)` : '';
@@ -130,6 +130,7 @@ import StudioIntro from './StudioIntro.astro';
     const bounds = dive.getBoundingClientRect();
     start = scrollY + bounds.top;
     distance = descent.offsetHeight;
+    height = viewport.offsetHeight;
     motion.measure();
     // On short screens show the end before holding the section in place.
     work.style.setProperty('--work-top', `min(0px, 100lvh - ${work.offsetHeight}px)`);

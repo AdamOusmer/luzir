@@ -53,14 +53,13 @@ const contact = Astro.routePattern === '/contact';
     position: sticky;
     top: 0;
     box-sizing: border-box;
-    height: 100dvh;
+    height: 100lvh;
     min-height: 520px;
     padding-inline: max(20px, 5vw);
     overflow: clip;
     isolation: isolate;
   }
-  /* The large viewport keeps the drawing still while mobile browser bars move. */
-  canvas { position: absolute; inset: 0 0 auto; z-index: -1; width: 100%; height: max(100lvh, 520px); }
+  canvas { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
   .closing { position: absolute; inset: 14svh 0 auto; --studio-title-width: min(78vw, 92svh, 68rem); }
   .closing :global(.signature) { background: white; }
   .contact {

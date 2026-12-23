@@ -53,13 +53,13 @@ import { stopAt } from '../components/work/timing';
 <style>
   @view-transition { navigation: auto; }
   :global(body) { background: #150810; }
-  .work { --edge: max(20px, 5vw); --foot: clamp(72px, 10svh, 96px); color: white; }
+  .work { --edge: max(20px, 5vw); --foot: clamp(72px, 10svh, 96px); --behind-bar: 0px; color: white; }
   canvas, .track { display: none; }
   .view { position: relative; min-height: 100svh; overflow: clip; }
   h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 400; }
   h1 {
     position: absolute;
-    inset: auto 0 calc(var(--foot) + 7svh);
+    inset: auto 0 calc(var(--behind-bar) + var(--foot) + 7svh);
     font-size: min(17vw, 27svh);
     line-height: 1;
     text-align: center;
@@ -126,13 +126,13 @@ import { stopAt } from '../components/work/timing';
 
   :global(html[data-descent='on']) {
     canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .stage { position: sticky; top: 0; height: 100dvh; margin-bottom: -100dvh; overflow: clip; isolation: isolate; }
+    .stage { --behind-bar: calc(100lvh - 100svh); position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; overflow: clip; isolation: isolate; }
     .view { position: static; min-height: 0; overflow: visible; }
     .view:not(.here) :is(.words, .preview):not([style*='transform']) { visibility: hidden; }
     .view :is(.words, .preview) { z-index: 3; }
     .view:not(.here) :is(.words, .preview) { pointer-events: none; }
     .view:not(.here) :global(.cluster *) { animation-play-state: paused; }
-    .index { position: absolute; inset: auto 0 0; z-index: 4; }
+    .index { position: absolute; inset: auto 0 var(--behind-bar); z-index: 4; }
     .track { display: block; position: relative; height: calc((var(--length) + 1) * 100lvh); pointer-events: none; }
     .stop { position: absolute; top: calc(var(--at) * 100lvh); }
     .stop:focus { outline: none; }
@@ -145,7 +145,7 @@ import { stopAt } from '../components/work/timing';
   }
 
   @media (max-aspect-ratio: 1/1) {
-    h1 { font-size: 25vw; bottom: calc(var(--foot) + 12svh); }
+    h1 { font-size: 25vw; bottom: calc(var(--behind-bar) + var(--foot) + 12svh); }
     article { --wide: min(calc(100vw - 2 * var(--edge)), 62svh); }
     .preview { top: 14svh; right: calc(50vw - var(--wide) / 2); }
     article .words {

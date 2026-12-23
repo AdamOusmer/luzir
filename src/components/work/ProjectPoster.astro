@@ -34,7 +34,7 @@ const path = projectPath(project);
   .poster {
     position: relative;
     box-sizing: border-box;
-    height: 100dvh;
+    height: 100lvh;
     min-height: 480px;
     overflow: clip;
     isolation: isolate;
@@ -44,6 +44,7 @@ const path = projectPath(project);
     color: white;
   }
   .content { height: 100%; }
+  .opening .content { height: max(100svh, 480px); }
   header {
     display: grid;
     grid-template-columns: 1fr min(29vw, 25rem);

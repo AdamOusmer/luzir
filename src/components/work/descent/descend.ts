@@ -183,7 +183,7 @@ export async function descend(stage: HTMLElement) {
     showing = entry.isIntersecting;
     wake();
   }).observe(sky);
-  addEventListener('resize', () => { measure(); wake(); });
+  new ResizeObserver(() => { measure(); wake(); }).observe(stage);
   let touched = false;
   function moved() { lastActive = lastGesture = performance.now(); }
   addEventListener('scroll', () => {

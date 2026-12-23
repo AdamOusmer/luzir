@@ -61,11 +61,11 @@ import { email } from '../components/studio';
   .skip { position:fixed; top:-5rem; left:1rem; z-index:9; }
   .skip:focus { top:1rem; background:black; padding:1rem; }
   .scene {
-    position:sticky; top:0; height:100dvh; margin-bottom:-100dvh;
+    position:sticky; top:0; height:100lvh; margin-bottom:-100lvh;
     overflow:clip; pointer-events:none; isolation:isolate;
   }
   header {
-    position:absolute; inset:0; color:white; text-align:center;
+    position:absolute; inset:0 0 auto; height:100svh; color:white; text-align:center;
     opacity:calc(1 - var(--exit,0));
   }
   header :global(aside) { pointer-events:auto; translate:0 calc(10svh * var(--exit,0)); }
@@ -177,7 +177,7 @@ import { email } from '../components/studio';
   }
   reduced.addEventListener('change', updateProgress);
   window.addEventListener('scroll', updateProgress, { passive:true });
-  window.addEventListener('resize', () => { noteTop = note.offsetTop; updateProgress(); });
+  new ResizeObserver(() => { noteTop = note.offsetTop; updateProgress(); }).observe(document.body);
   updateProgress();
   function measureSheet() {
     paint(sheet, '--pin', `min(0px, 100lvh - ${sheet.offsetHeight}px)`);

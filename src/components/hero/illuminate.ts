@@ -134,10 +134,8 @@ export async function illuminate(canvas: HTMLCanvasElement) {
 
   const viewportHeight = gl.getUniformLocation(program, 'viewportHeight');
   // The light field is soft. Text and the logo stay at full device resolution.
-  // Keep the drawing buffer stable as the mobile browser bars slide in and out.
   const touch = matchMedia('(pointer: coarse)');
   let width = 0, height = 0;
-  let resizeTimer = 0;
   function allocate(w: number, h: number) {
     const budget = atmosphere ? 320_000 : touch.matches ? 420_000 : 1_100_000;
     const scale = Math.min(devicePixelRatio, Math.sqrt(budget / (w * h))) * quality();
@@ -162,12 +160,7 @@ export async function illuminate(canvas: HTMLCanvasElement) {
     allocate(width, height);
     refresh();
   });
-  const resize = new ResizeObserver(([entry]) => {
-    clearTimeout(resizeTimer);
-    if (touch.matches && width && Math.round(entry.contentRect.width) === width) {
-      resizeTimer = window.setTimeout(fit, 140);
-    } else fit();
-  });
+  const resize = new ResizeObserver(fit);
   resize.observe(canvas);
   const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -192,7 +185,6 @@ export async function illuminate(canvas: HTMLCanvasElement) {
   stop = () => {
     cancelAnimationFrame(frame);
     if (import.meta.env.DEV) canvas.removeEventListener('palettechange', onPalette);
-    clearTimeout(resizeTimer);
     resize.disconnect();
     visibility.disconnect();
     resting?.disconnect();
