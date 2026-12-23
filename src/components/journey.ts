@@ -11,13 +11,14 @@ export function journey(dive: HTMLElement, work: HTMLElement) {
   const title = dive.querySelector<HTMLElement>('header .intro')!;
   const actions = dive.querySelector<HTMLElement>('header aside');
   const sky = dive.querySelector<HTMLElement>('.hero-background')!;
+  const screen = dive.querySelector<HTMLElement>('#studio')!;
   const lines = Array.from(work.querySelectorAll<HTMLElement>('.pearl-wave'));
   let height = 0;
   let positions: number[] = [];
   let lastHero = -1, lastPast = -1;
 
   function measure() {
-    height = innerHeight;
+    height = screen.offsetHeight;
     const top = work.getBoundingClientRect().top;
     positions = lines.map(line => {
       const box = line.getBoundingClientRect();

@@ -81,6 +81,7 @@ async function wordmarkPixels() {
 const attributes = [['target', 2], ['seed', 4], ['kind', 1]] as const;
 const floatsPerParticle = 7;
 const particlesPerTask = 8_000;
+const nextFrame = () => new Promise(requestAnimationFrame);
 
 async function particles(count: number) {
   const { width, height, data } = await wordmarkPixels();
@@ -139,8 +140,20 @@ export async function supernova(gl: WebGL2RenderingContext) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.blendFunc(gl.ONE, gl.ONE);
 
-  function load(scene: HTMLCanvasElement) {
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scene);
+  /** Loads the picture in strips, one per frame, because phones drop frames when it loads at once. */
+  async function load(scene: HTMLCanvasElement, strips: number) {
+    const { width, height } = scene;
+    const strip = document.createElement('canvas');
+    const pen = strip.getContext('2d')!;
+    const rows = Math.ceil(height / strips);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (let top = 0; top < height; top += rows) {
+      if (top) await nextFrame();
+      strip.width = width;
+      strip.height = Math.min(rows, height - top);
+      pen.drawImage(scene, 0, -top);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, height - top - strip.height, gl.RGBA, gl.UNSIGNED_BYTE, strip);
+    }
     gl.generateMipmap(gl.TEXTURE_2D);
   }
   function clear() {
@@ -158,6 +171,6 @@ export async function supernova(gl: WebGL2RenderingContext) {
   }
 
   await breathe();
-  load(document.createElement('canvas'));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   return { load, draw, clear };
 }

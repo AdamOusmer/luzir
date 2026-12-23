@@ -10,9 +10,9 @@ const easeOut = (value: number) => 1 - (1 - value) ** 3;
 
 export function lightTitle(title: HTMLElement) {
   const root = document.documentElement;
-  const art = title.querySelector('svg')!;
+  const art = title.querySelector('svg:not(.bloom)')!;
   const lamps = title.querySelectorAll('.lamp');
-  const blooms = title.querySelectorAll<SVGGElement>('.bloom > g');
+  const blooms = title.querySelectorAll<SVGGElement>('.glow');
   const letters = Array.from(title.querySelectorAll<SVGGElement>('.letter'), (group, i) => ({
     group,
     face: group.querySelector<SVGGElement>('.face')!,

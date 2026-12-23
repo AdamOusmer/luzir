@@ -64,9 +64,10 @@ const { Body, lead, facts, link } = cases[project.slug];
     color: white;
     font-family: var(--font-studio);
   }
-  /* The poster stays put while the story slides over it. */
+  /* The poster stays put while the story slides over it.
+     The margins keep sliding browser bars from moving the page below a poster. */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .opening { position: sticky; top: 0; }
+    .opening { position: sticky; top: 0; margin-bottom: calc(100lvh - 100dvh); }
     .story {
       border-radius: calc(var(--frame-radius) + var(--frame-width)) calc(var(--frame-radius) + var(--frame-width)) 0 0;
       corner-shape: var(--frame-shape, round);
@@ -87,7 +88,7 @@ const { Body, lead, facts, link } = cases[project.slug];
   a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
   a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 480px) {
-    .next { position: sticky; top: 0; }
+    .next { position: sticky; top: 0; margin-bottom: calc(100lvh - 100dvh); }
   }
   @media (max-aspect-ratio: 1/1), (max-width: 700px) {
     .story { padding-inline: 8vw; }

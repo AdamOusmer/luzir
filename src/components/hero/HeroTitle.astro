@@ -9,6 +9,17 @@ const [s, bar, stem, ...rest] = outlines(studio)[0].split(/(?=M)/);
 const small = [s, bar + stem, ...rest];
 ---
 <h1 class="hero-title" aria-label="Luzir Studio">
+  <!-- A drawing of its own, so that the graphics chip blurs it while the letters light up. -->
+  <svg class="bloom" viewBox="0 0 444 160" aria-hidden="true">
+    <g transform="translate(2 3)">
+      {letters.map(d => (
+        <g class="glow" fill-rule="evenodd">
+          <path d={d} fill="url(#title-halo)" fill-opacity=".72" />
+          <path d={d} fill="url(#title-bloom)" />
+        </g>
+      ))}
+    </g>
+  </svg>
   <svg viewBox="0 0 444 160" aria-hidden="true">
     <defs>
       <linearGradient id="title-tint" gradientUnits="userSpaceOnUse" x1="0" x2="440">
@@ -30,9 +41,6 @@ const small = [s, bar + stem, ...rest];
         <stop offset=".34" stop-color="#fff" stop-opacity="0" />
         <stop offset=".5" stop-color="#fff" />
       </linearGradient>
-      <filter id="title-blur" x="-15%" y="-60%" width="130%" height="220%">
-        <feGaussianBlur stdDeviation="6.5" />
-      </filter>
       {letters.map((_, i) => (
         <mask id={`title-flood-${i}`} maskUnits="userSpaceOnUse" x="-20" y="-30" width="490" height="170">
           <rect class="flood" x="-20" y="-190" width="490" height="420" fill="url(#title-front)" />
@@ -40,14 +48,6 @@ const small = [s, bar + stem, ...rest];
       ))}
     </defs>
     <g transform="translate(2 3)">
-      <g class="bloom" filter="url(#title-blur)">
-        {letters.map(d => (
-          <g fill-rule="evenodd">
-            <path d={d} fill="url(#title-halo)" fill-opacity=".72" />
-            <path d={d} fill="url(#title-bloom)" />
-          </g>
-        ))}
-      </g>
       {letters.map(d => (
         <g class="letter" fill-rule="evenodd">
           <g class="face">
@@ -65,9 +65,11 @@ const small = [s, bar + stem, ...rest];
 </h1>
 
 <style>
-  h1 { width: var(--studio-title-width); margin: 0 auto; }
+  h1 { position: relative; width: var(--studio-title-width); margin: 0 auto; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .bloom > g { stroke: white; stroke-width: 0; }
+  .bloom { position: absolute; inset: 0; filter: blur(calc(var(--studio-title-width) * 6.5 / 444)); will-change: filter; }
+  .bloom + svg { position: relative; }
+  .glow { stroke: white; stroke-width: 0; }
   .studio { fill: none; stroke: white; stroke-width: 1.45; filter: drop-shadow(0 0 1.5px #fff8); }
   .trace {
     fill: none;

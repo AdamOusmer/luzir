@@ -2,9 +2,10 @@ const levels = [1, .8, .62];
 const sampleSize = 45;
 const slowMs = 1000 / 48;
 const settleMs = 3000;
+const worthwhile = .88;
 
 const { dataset } = document.documentElement;
-let level = 0, settledAt = 0;
+let level = 0, settledAt = 0, atFull = 0, decided = false;
 const listeners = new Set<() => void>();
 let intervals: number[] = [];
 let last = 0, frame = 0, slow = 0, used = false;
@@ -30,15 +31,26 @@ function sample(now: number) {
     // One slow stretch can be a scene starting up.
     if (slow === 2) {
       slow = 0;
-      level++;
-      for (const changed of listeners) changed();
-    }
+      judge(typical);
+    } else if (!slow && level === levels.length - 1) decided = true;
   }
   watch();
 }
 
+function judge(typical: number) {
+  atFull ||= typical;
+  if (level < levels.length - 1) level++;
+  else {
+    decided = true;
+    if (typical < atFull * worthwhile) return;
+    // Low Power Mode caps the frame rate, so fewer pixels bring no gain.
+    level = 0;
+  }
+  for (const changed of listeners) changed();
+}
+
 function watch() {
-  const wanted = used && level < levels.length - 1 && !document.hidden;
+  const wanted = used && !decided && !document.hidden;
   if (wanted) frame ||= requestAnimationFrame(sample);
   else last = 0;
 }
@@ -48,14 +60,14 @@ document.addEventListener('visibilitychange', () => {
   watch();
 });
 
-/** Share of the usual canvas resolution, per side, that keeps this device smooth. It only goes down until the next page load. */
+/** Share of the usual canvas resolution, per side, that keeps this device smooth. */
 export function quality() {
   used = true;
   watch();
   return levels[level];
 }
 
-/** Calls back when the quality drops. Returns a function that stops listening. */
+/** Calls back when the quality changes. Returns a function that stops listening. */
 export function onQuality(changed: () => void) {
   listeners.add(changed);
   return () => { listeners.delete(changed); };

@@ -100,9 +100,9 @@ const contact = Astro.routePattern === '/contact';
   .ready:not(.plain) .closing { opacity: 0; }
   .plain canvas { display: none; }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    /* This margin collapses with the -100dvh on main, so the footer starts one
+    /* This margin collapses with the -100lvh on main, so the footer starts one
        viewport early, over the scene it swallows. */
-    footer:not(.plain) { height: 310svh; margin-top: calc(-100dvh - 100lvh); background: none; }
+    footer:not(.plain) { height: 310svh; margin-top: -200lvh; background: none; }
     footer:not(.plain, .pulling) { pointer-events: none; }
     footer:not(.plain, .detonated) :is(.closing, .contact, .end) { opacity: 0; pointer-events: none; }
     .detonated:not(.plain) .contact { animation: rise 1.1s cubic-bezier(.19, .8, .19, 1) 2.1s backwards; }

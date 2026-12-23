@@ -6,7 +6,7 @@ import { ramp } from '../../journey';
 import { paint } from '../../paint';
 import { rest } from '../../rest';
 import { frameBudget } from '../../scene';
-import { createGlide, createStops, leanAt, stepScreens, stopAt } from '../timing';
+import { createGlide, createStops, leanAt } from '../timing';
 import { nebula } from './nebula';
 import { between, shots } from './shots';
 
@@ -65,14 +65,15 @@ export async function descend(stage: HTMLElement) {
     return giveUp(reason);
   } finally { setup.abort(); }
 
-  let width = 1, height = 1, origin = 0, showing = false;
+  let width = 1, height = 1, step = 1, origin = 0, showing = false;
   function measure() {
     width = stage.clientWidth || innerWidth || 1;
     height = stage.offsetHeight || innerHeight || 1;
     origin = stage.parentElement!.getBoundingClientRect().top + scrollY;
+    step = stops[0].getBoundingClientRect().top + scrollY - origin;
   }
   measure();
-  const position = () => ((scroller?.targetScroll ?? scrollY) - origin) / height / stepScreens;
+  const position = () => ((scroller?.targetScroll ?? scrollY) - origin) / step;
   const route = createStops(position(), last);
   let current = route.current;
   const glide = createGlide(current);
@@ -84,7 +85,7 @@ export async function descend(stage: HTMLElement) {
     const from = position();
     if (!scroller || from > last || from < 0 || Math.abs(from - current) < .01) return;
     settledBy = now + settleSeconds * 1000 + 50;
-    scroller.scrollTo(origin + stopAt(current) * height, { duration: settleSeconds });
+    scroller.scrollTo(origin + current * step, { duration: settleSeconds });
   }
 
   const swimmer = createSwimmer();
@@ -216,7 +217,7 @@ export async function descend(stage: HTMLElement) {
   panels.forEach(({ view }, index) => view.addEventListener('focusin', event => {
     if (root.dataset.descent !== 'on' || !(event.target as Element).matches(':focus-visible')) return;
     const top = index ? stops[index - 1].getBoundingClientRect().top + scrollY : origin;
-    if (Math.abs(scrollY - top) < height * stepScreens * .3) return;
+    if (Math.abs(scrollY - top) < step * .3) return;
     if (scroller) scroller.scrollTo(top, { duration: 1.4 });
     else scrollTo(0, top);
   }));
