@@ -1,3 +1,5 @@
+import { paint } from './paint';
+
 // Distances are measured on resize. Scrolling only changes the active parts
 // of the composition, so reversing a gesture retraces the same movement.
 export function ramp(value: number, start = 0, end = 1) {
@@ -37,10 +39,10 @@ export function journey(dive: HTMLElement, work: HTMLElement) {
     const past = reduced ? Infinity : pastStudio / height;
     if (past === lastPast) return;
     lastPast = past;
-    sky.style.setProperty('--drift', String(reduced ? 0 : ramp(past)));
+    paint(sky, '--drift', String(reduced ? 0 : ramp(past)));
     // Each line fills with light as it rises to the middle of the screen.
     lines.forEach((line, i) => {
-      line.style.setProperty('--progress', String(ramp(past - positions[i], .04, .5)));
+      paint(line, '--progress', String(ramp(past - positions[i], .04, .5)));
     });
   }
   return { measure, update };

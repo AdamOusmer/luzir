@@ -77,6 +77,7 @@ import { email } from '../components/studio';
     scale:calc(1 - .065 * var(--exit,0));
     filter:drop-shadow(0 0 2px #fffb) drop-shadow(0 0 10px #ffffff5c);
   }
+  @media (prefers-reduced-motion:no-preference) { h1 { will-change:translate,scale; } }
   .travel { height:154svh; pointer-events:none; }
   section {
     box-sizing:border-box; position:relative; min-height:100dvh;
@@ -151,7 +152,8 @@ import { email } from '../components/studio';
 <script>
   import { email } from '../components/studio';
   import { ramp } from '../components/journey';
-  import { lenis } from '../layouts/scroll';
+  import { paint } from '../components/paint';
+  import { scroller } from '../layouts/scroll';
 
   const form = document.querySelector<HTMLFormElement>('main form')!;
   const note = document.getElementById('note')!;
@@ -164,18 +166,18 @@ import { email } from '../components/studio';
     const turn = reduced.matches ? 0 : Math.min(1, Math.max(0, scrollY / noteTop));
     scene.progress = turn;
     if (intro.inert !== (turn >= .42)) intro.inert = turn >= .42;
-    scene.style.setProperty('--exit', String(ramp(turn, 0, .42)));
-    scene.style.setProperty('--shift', String(ramp(turn, .32, .83)));
-    scene.style.setProperty('--closeup', String(Math.sin(Math.PI * ramp(turn, 0, .86))));
-    sheet.style.setProperty('--arrival', String(reduced.matches ? 1 : ramp(turn, .65, .76)));
-    sheet.style.setProperty('--studio-progress', String(reduced.matches ? 1 : ramp(turn, .59, .91)));
+    paint(scene, '--exit', String(ramp(turn, 0, .42)));
+    paint(scene, '--shift', String(ramp(turn, .32, .83)));
+    paint(scene, '--closeup', String(Math.sin(Math.PI * ramp(turn, 0, .86))));
+    paint(sheet, '--arrival', String(reduced.matches ? 1 : ramp(turn, .65, .76)));
+    paint(sheet, '--studio-progress', String(reduced.matches ? 1 : ramp(turn, .59, .91)));
   }
   reduced.addEventListener('change', updateProgress);
   window.addEventListener('scroll', updateProgress, { passive:true });
   window.addEventListener('resize', () => { noteTop = note.offsetTop; updateProgress(); });
   updateProgress();
   function measureSheet() {
-    sheet.style.setProperty('--pin', Math.min(0, innerHeight - sheet.offsetHeight) + 'px');
+    paint(sheet, '--pin', Math.min(0, innerHeight - sheet.offsetHeight) + 'px');
   }
   new ResizeObserver(measureSheet).observe(sheet);
   window.addEventListener('resize', measureSheet);
@@ -183,10 +185,10 @@ import { email } from '../components/studio';
   // The footer pins its transition over the form. Focus and typing bring the form back.
   const footer = document.getElementById('contact')!;
   for (const type of ['focusin', 'input']) form.addEventListener(type, event => {
-    if (!(event.target instanceof HTMLElement) || !lenis) return;
+    if (!(event.target instanceof HTMLElement) || !scroller) return;
     if (footer.getBoundingClientRect().top < 0) {
       const within = event.target.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
-      lenis.scrollTo(note.offsetTop + Math.max(0, within - innerHeight/2), { immediate:true });
+      scroller.scrollTo(note.offsetTop + Math.max(0, within - innerHeight/2), { immediate:true });
     }
   });
 

@@ -1,3 +1,4 @@
+import { paint } from '../paint';
 import { calm } from './liveness';
 
 const pointer = { x: -1, y: -1 };
@@ -24,5 +25,5 @@ export function look(eyes: SVGElement, current: Look, centreX: number, centreY: 
   const ease = 1 - Math.exp(-dt * 9);
   current.x += (x - current.x) * ease;
   current.y += (y - current.y) * ease;
-  eyes.style.translate = `${current.x.toFixed(2)}px ${current.y.toFixed(2)}px`;
+  paint(eyes, 'translate', `${current.x.toFixed(2)}px ${current.y.toFixed(2)}px`);
 }

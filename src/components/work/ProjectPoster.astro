@@ -84,6 +84,7 @@ const path = projectPath(project);
       transform: translateY(calc(-5svh * var(--recede, 0))) scale(calc(1 - .055 * var(--recede, 0)));
       opacity: calc(1 - .5 * var(--recede, 0));
     }
+    .opening .content { will-change: transform, opacity; }
     .pearl-wave { background: var(--wave); background-clip: text; color: transparent; }
   }
   @media (max-aspect-ratio: 1/1), (max-width: 700px) {

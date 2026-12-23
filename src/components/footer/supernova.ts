@@ -1,6 +1,7 @@
 import luzir from '../../../design/atelier/luzir.svg?raw';
 import studio from '../../../design/atelier/studio.svg?raw';
-import { compiled, link } from '../rest';
+import { compiled, link, rest } from '../rest';
+import { breathe } from '../travel/stage';
 import shared from './shared.glsl?raw';
 import skyFragment from './sky.frag?raw';
 import particleFragment from './particles.frag?raw';
@@ -79,6 +80,7 @@ async function wordmarkPixels() {
 
 const attributes = [['target', 2], ['seed', 4], ['kind', 1]] as const;
 const floatsPerParticle = 7;
+const particlesPerTask = 8_000;
 
 async function particles(count: number) {
   const { width, height, data } = await wordmarkPixels();
@@ -91,6 +93,7 @@ async function particles(count: number) {
   }
   const result = new Float32Array(count * floatsPerParticle);
   for (let i = 0; i < count; i++) {
+    if (i % particlesPerTask === 0) await rest();
     const cell = inked[Math.floor(Math.random() * inked.length)];
     const x = (cell % width + Math.random()) / width;
     const y = (Math.floor(cell / width) + Math.random()) / height;
@@ -109,10 +112,13 @@ export async function supernova(gl: WebGL2RenderingContext) {
     startProgram(gl, screenVertex, skyFragment),
     startProgram(gl, particleVertex, particleFragment),
   ];
+  await breathe();
   const data = await particles(count);
+  await breathe();
   const sky = await linked(gl, programs[0]);
   const cloud = await linked(gl, programs[1]);
 
+  await breathe();
   const fullscreen = gl.createVertexArray();
   const cloudLayout = gl.createVertexArray();
   gl.bindVertexArray(cloudLayout);
@@ -151,6 +157,7 @@ export async function supernova(gl: WebGL2RenderingContext) {
     gl.drawArrays(gl.POINTS, 0, Math.round(count * density));
   }
 
+  await breathe();
   load(document.createElement('canvas'));
   return { load, draw, clear };
 }

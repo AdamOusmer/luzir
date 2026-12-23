@@ -1,4 +1,5 @@
-import { lenis } from '../../layouts/scroll';
+import { scroller } from '../../layouts/scroll';
+import { breathe } from '../travel/stage';
 import { decodeArtwork, snapshot } from './snapshot';
 import { supernova, type Frame } from './supernova';
 
@@ -16,8 +17,9 @@ const clamp = (value: number, limit = 1) => Math.min(limit, Math.max(0, value));
 function fit(canvas: HTMLCanvasElement, width: number, height: number, resolution: number) {
   if (!width || !height) return;
   const scale = Math.min(devicePixelRatio, 2, Math.sqrt(2_600_000 / (width * height))) * resolution;
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  const bufferWidth = Math.round(width * scale), bufferHeight = Math.round(height * scale);
+  if (canvas.width !== bufferWidth) canvas.width = bufferWidth;
+  if (canvas.height !== bufferHeight) canvas.height = bufferHeight;
 }
 
 export async function mountFinale(footer: HTMLElement) {
@@ -30,6 +32,7 @@ export async function mountFinale(footer: HTMLElement) {
   fit(canvas, canvas.clientWidth, canvas.clientHeight, qualitySteps[0].resolution);
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, depth: false });
   if (!gl) throw new Error('WebGL 2 is unavailable');
+  await breathe();
   let [scene, artwork] = await Promise.all([supernova(gl), decodeArtwork(main)]);
 
   let aim: Frame['pointer'] | undefined;
@@ -78,6 +81,7 @@ export async function mountFinale(footer: HTMLElement) {
     }
     word = [(2 * x - w) / h, 1 - 2 * y / h, title.offsetWidth / h];
     cancelAnimationFrame(frame);
+    last = 0;
     tick(performance.now());
   }
 
@@ -128,7 +132,7 @@ export async function mountFinale(footer: HTMLElement) {
     const dt = Math.min(.1, interval / 1000);
     shown = ease(target, dt);
     // Settled particles only shimmer, so spare the battery between frames.
-    if (touch.matches && shown === previous && bang > 6 && interval < 30) {
+    if (touch.matches && shown === previous && bang > 6 && interval && interval < 30) {
       wake();
       return;
     }
@@ -164,16 +168,18 @@ export async function mountFinale(footer: HTMLElement) {
   }
 
   function jump(top: number) {
-    if (lenis) lenis.scrollTo(top, { immediate: true });
+    if (scroller) scroller.scrollTo(top, { immediate: true });
     else scrollTo({ top, behavior: 'instant' });
   }
 
+  await breathe();
   // One pixel is enough to prepare the shaders.
   gl.enable(gl.SCISSOR_TEST);
   gl.scissor(0, 0, 1, 1);
   scene.draw(frameAt(.5, 0));
   gl.disable(gl.SCISSOR_TEST);
   scene.clear();
+  await breathe();
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

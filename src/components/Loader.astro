@@ -119,13 +119,13 @@ const columns = {
   const loader = document.querySelector<HTMLElement & { butterfly?: Promise<unknown>; scenes?: Promise<void> }>('.loader');
   if (loader) {
     loader.scenes = staged(() => {});
-    // The other pages in the menu are fetched now so that changing page is quick.
+    // The other pages in the menu are fetched once this one has started, so that changing page is quick.
     const loaded = new Promise(done => addEventListener('load', done, { once: true }));
     const { saveData } = (navigator as { connection?: { saveData?: boolean } }).connection ?? {};
     const menu = document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Main"] a[href]');
     const pages = new Set(Array.from(menu, link => link.origin + link.pathname));
     pages.delete(location.origin + location.pathname);
-    if (!saveData) void loaded.then(breathe).then(() => pages.forEach(page => void preload(page, 'low')));
+    if (!saveData) void Promise.all([loaded, loader.scenes]).then(breathe).then(() => pages.forEach(page => void preload(page, 'low')));
     loader.butterfly = import('./creatures/butterfly/arrival.js')
       .then(({ mountArrival }) => mountArrival(loader.querySelector('canvas')!, () => Number(loader.style.getPropertyValue('--share'))))
       .catch(() => undefined);
