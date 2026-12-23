@@ -1,10 +1,10 @@
 ---
 import '../../assets/type.css';
 import '../pearl-wave.css';
-interface Props { compareFonts?: boolean; as?: 'h1' | 'h2' }
+interface Props { compareFonts?: boolean; as?: 'h1' | 'h2'; compact?: boolean }
 const Heading = Astro.props.as ?? 'h1';
 ---
-<Heading class="wordmark">
+<Heading class:list={['wordmark', { compact: Astro.props.compact }]}>
   {Astro.props.compareFonts ? <span>Luzir Studio</span> : (
     <span class="signature pearl-wave" role="img" aria-label="Luzir Studio"></span>
   )}
@@ -33,6 +33,12 @@ const Heading = Astro.props.as ?? 'h1';
       url('../../../design/atelier/luzir.svg') top center / 100% 67.5% no-repeat,
       url('../../../design/atelier/studio.svg') center 96.55% / 33% 9.97% no-repeat;
   }
+  /* At small sizes give STUDIO more of the lockup, retaining both masters. */
+  .compact:has(.signature) { filter:none; }
+  .compact .signature {
+    aspect-ratio:444 / 176;
+    mask-size:100% 61.36%, 70% 19.22%;
+  }
   span:not(.signature) {
     display: block;
     font-size: var(--studio-size, 18.6cqw);
@@ -43,22 +49,6 @@ const Heading = Astro.props.as ?? 'h1';
     /* Keep the glyphs unfiltered. Only the background canvas carries grain. */
     text-shadow: 0 0 .025em #fffc, 0 0 .09em #fff8,
       0 0 .22em #fff5, 0 0 .46em #fff3;
-  }
-  @property --luzir-light {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 1;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    h1 .signature, h2.lit .signature {
-      --progress: var(--luzir-light);
-      animation: illuminate 1.5s cubic-bezier(.36,.1,.28,1) backwards;
-    }
-    @keyframes illuminate {
-      from { --luzir-light: -.12; opacity: 0; }
-      28% { opacity: 1; }
-      to { --luzir-light: 1; }
-    }
   }
 </style>
 

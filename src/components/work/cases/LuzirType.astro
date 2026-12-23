@@ -1,0 +1,82 @@
+---
+import '../../../assets/anna-luz.css';
+import annaLicense from '../../../../design/type/fonts/AnnaLuz-OFL.txt?url';
+import CaseSection from '../CaseSection.astro';
+
+const families = [
+  { name: 'Luzir Display', kind: 'High-contrast serif', style: 'display', href: 'https://type.luzir.ca/display/' },
+  { name: 'Luzir Studio', kind: 'Geometric sans', style: 'studio', href: 'https://type.luzir.ca/studio/' },
+  { name: 'Anna Luz', kind: 'Variable sans, 400–700', style: 'cut', href: 'https://type.luzir.ca/anna-luz/' },
+];
+const numerals = ['Cut', 'Arc', 'Classic'];
+---
+<CaseSection title="Three families, set in themselves">
+  <p>Display and Studio are the two typefaces on this website. Anna Luz is a variable sans with angled cuts on its tall letters and softer lowercase shapes.</p>
+  <ul slot="figure" class="families">
+    {families.map(({ name, kind, style, href }) => (
+      <li><a href={href}><strong class={style}>{name}</strong><span>{kind}</span></a></li>
+    ))}
+  </ul>
+</CaseSection>
+
+<CaseSection title="It started with the wordmark">
+  <p>The custom capitals in Display and Studio come from the two lines of the Luzir Studio logo. A stylistic set brings back the logo’s original spacing.</p>
+  <p>Display is based on <a href="https://github.com/google/fonts/tree/main/ofl/bodonimoda">Bodoni Moda</a> and Studio on <a href="https://github.com/google/fonts/tree/main/ofl/outfit">Outfit</a>.</p>
+  <div slot="figure" class="wordmark" role="img" aria-label="LUZIR set in Luzir Display above STUDIO set in Luzir Studio">
+    <span class="display">LUZIR</span><span class="studio">STUDIO</span>
+  </div>
+</CaseSection>
+
+<CaseSection title="One alphabet, three sets of numbers">
+  <p>Cut, Arc and Classic share the same letters in Anna Luz. Only the numerals change, and all three run from regular to bold.</p>
+  <p>Every family comes as desktop and web fonts under the <a href={annaLicense}>SIL Open Font License</a>.</p>
+  <dl slot="figure" class="numerals">
+    {numerals.map(name => <div><dt>{name}</dt><dd class={name.toLowerCase()} data-weights>0123456789</dd></div>)}
+  </dl>
+</CaseSection>
+
+<style>
+  .display { font-family: var(--font-display); }
+  .studio { font-family: var(--font-studio); }
+  .cut { font-family: 'Anna Luz Cut', var(--font-studio); }
+  .arc { font-family: 'Anna Luz Arc', var(--font-studio); }
+  .classic { font-family: 'Anna Luz Classic', var(--font-studio); }
+  .families { list-style: none; margin: 0; padding: 0; border-top: 1px solid #ffffff40; }
+  .families a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 4px 3vw;
+    padding: clamp(16px, 3svh, 36px) 0;
+    border-bottom: 1px solid #ffffff40;
+    color: inherit;
+    text-decoration: none;
+  }
+  .families a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+  .families strong { font-size: min(9vw, 9.5rem); font-weight: 400; line-height: 1.15; letter-spacing: -.035em; }
+  .families .cut { font-weight: 600; }
+  .families span, dt { font-size: clamp(15px, 1.1vw, 18px); color: #ffffffc7; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .wordmark .display { letter-spacing: calc(.16em * (1 - var(--figure, 1))); margin-right: calc(-.16em * (1 - var(--figure, 1))); }
+    .wordmark .studio { opacity: var(--figure, 1); }
+  }
+  .wordmark { text-align: center; line-height: 1; font-feature-settings: 'ss20' 1; padding-block: 4svh; }
+  .wordmark span { display: block; }
+  .wordmark .display { font-size: min(25vw, 25rem); }
+  .wordmark .studio { font-size: min(6.3vw, 5.8rem); margin-top: .25em; }
+  .numerals { margin: 0; }
+  dd { position: relative; white-space: nowrap; }
+  dd :global(.spoken) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .numerals div { display: grid; grid-template-columns: 8rem 1fr; align-items: baseline; }
+  dd { margin: 0; font-size: min(12vw, 12.5rem); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .families strong { transition: translate .45s cubic-bezier(.22,.72,.14,1); }
+    .families a:hover strong { translate: .1em; }
+  }
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) {
+    .families a, .numerals div { grid-template-columns: 1fr; }
+    .families strong { font-size: 13vw; }
+    .numerals div + div { margin-top: 18px; }
+    dd { font-size: 14vw; }
+  }
+</style>

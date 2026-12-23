@@ -1,56 +1,10 @@
 ---
-import butterfly from '../../design/brand/Luzir-Butterfly.svg?url';
-import display from '../../design/type/fonts/LuzirDisplay-Regular.woff2?url';
-import studio from '../../design/type/fonts/LuzirStudio-Regular.woff2?url';
-import displayLicense from '../../design/type/fonts/Bodoni-OFL.txt?url';
-import studioLicense from '../../design/type/fonts/Outfit-OFL.txt?url';
-import StudioPanels from '../components/StudioPanels.astro';
-import Reveal from '../components/ui/Reveal.astro';
-import StudioNav from '../components/StudioNav.astro';
-import StudioFooter from '../components/StudioFooter.astro';
+import Layout from '../layouts/Layout.astro';
 import Dive from '../components/Dive.astro';
-import ViewportFrame from '../components/ViewportFrame.astro';
 ---
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={studio} as="font" type="font/woff2" crossorigin />
-    <link rel="license" href={displayLicense} />
-    <link rel="license" href={studioLicense} />
-    <link rel="icon" type="image/svg+xml" href={butterfly} />
-    <title>Luzir Studio — Independent software studio in Montréal</title>
-    <meta name="author" content="Adam Ousmer" />
-    <meta name="description" content="Luzir Studio designs and builds websites, web apps, and backend systems in Montréal." />
-  </head>
-  <body id="top">
-    <StudioNav />
-    <main>
-      <Dive><slot /></Dive>
-    </main>
-    <StudioFooter />
-    <StudioPanels />
-    <ViewportFrame />
-    <Reveal />
-  </body>
-</html>
-
-<style>
-  html {
-    --studio-white: #fff;
-    --frame-radius: 10px;
-    --frame-width: clamp(4px, .7vmin, 8px);
-    scrollbar-width: none;
-  }
-  @supports (corner-shape: superellipse(1.45)) {
-    html { --frame-radius: 13px; --frame-shape: superellipse(1.45); }
-  }
-  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
-  body {
-    margin: 0;
-    background: #121112;
-  }
-</style>
+<Layout
+  title="Luzir Studio — Independent software studio in Montréal"
+  description="Luzir Studio designs and builds websites, web apps, and backend systems in Montréal."
+>
+  <Dive><slot /></Dive>
+</Layout>

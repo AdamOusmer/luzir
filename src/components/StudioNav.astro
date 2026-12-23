@@ -3,7 +3,8 @@ import butterfly from '../../design/brand/Luzir-Butterfly.svg?url';
 import Button from './ui/Button.astro';
 import PearlLight from './ui/PearlLight.astro';
 import GlassFilters from './ui/GlassFilters.astro';
-import { projectLink } from './studio';
+const home = Astro.routePattern === '/' ? '' : '/';
+const section = Astro.routePattern.split('/')[1];
 ---
 
 <nav aria-label="Main">
@@ -13,14 +14,14 @@ import { projectLink } from './studio';
   </svg>
   <span class="lens" aria-hidden="true"></span>
   <button class="reveal" aria-label="Show navigation" type="button"></button>
-  <a class="home" href="#top" aria-label="Luzir Studio home">
+  <a class="home" href={home + '#top'} aria-label="Luzir Studio home">
     <PearlLight mask={butterfly} />
     <span class="butterfly" aria-hidden="true" style={`mask-image: url("${butterfly}")`}></span>
   </a>
-  <Button variant="quiet" href="#studio">Studio</Button>
-  <Button variant="quiet" href="#work">Work</Button>
+  <Button variant="quiet" href={home + '#studio'}>Studio</Button>
+  <Button variant="quiet" href="/work" aria-current={section === 'work' ? 'page' : undefined}>Work</Button>
   <Button variant="quiet" aria-haspopup="dialog" aria-controls="services">Services</Button>
-  <Button variant="pearl" href={projectLink}>Contact</Button>
+  <Button variant="pearl" href="/contact" aria-current={section === 'contact' ? 'page' : undefined}>Contact</Button>
 </nav>
 
 <style>
@@ -76,6 +77,11 @@ import { projectLink } from './studio';
     filter: url(#nav-highlight);
     background: transparent;
   }
+  nav.sealed .lens {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  nav.sealed .lens::before { filter: none; }
   nav::after {
     content: '';
     position: absolute;
@@ -95,6 +101,7 @@ import { projectLink } from './studio';
     overflow: visible;
     pointer-events: none;
   }
+  nav > :global(.quiet[aria-current]) { --quiet-line: .8; }
   .home {
     position: relative;
     display: flex;

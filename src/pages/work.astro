@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+import BolotaCluster from '../components/work/BolotaCluster.astro';
+import { projectPath, projects } from '../components/studio';
+import { stopAt } from '../components/work/timing';
+---
+<Layout
+  title="Work — Luzir Studio"
+  description="Projects by Luzir Studio: ItsBagelBot, a free Twitch bot, the Bolota avatar library and the Luzir Type collection."
+>
+  <script is:inline>
+    if (document.createElement('canvas').getContext('webgl2')) document.documentElement.dataset.descent = 'on';
+  </script>
+  <div class="work">
+    <div class="stage">
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <canvas class="jelly" aria-hidden="true"></canvas>
+      <section class="view intro here">
+        <h1 class="words">WORK</h1>
+      </section>
+      <nav class="index" aria-label="Projects">
+        {projects.map(project => (
+          <a href={`#${project.slug}`}>
+            <span class="line"><span></span></span>
+            <span class="name">{project.name}</span>
+          </a>
+        ))}
+      </nav>
+      {projects.map(project => (
+        <article class="view" id={project.slug}>
+          <a class="preview" href={projectPath(project)} style={`--ground:${project.ground}`} tabindex="-1" aria-hidden="true">
+            {project.slug === 'bolota'
+              ? <BolotaCluster />
+              : <Image src={project.image} alt="" widths={[640, 1000, 1440]} sizes="(max-aspect-ratio: 1/1) 90vw, 54vw" loading="eager" fetchpriority="low" />}
+          </a>
+          <div class="words">
+            <h2>{project.name}</h2>
+            <p class="kind">{project.category}, {project.year}</p>
+            <p>{project.summary}</p>
+            <Button href={projectPath(project)} aria-label={`View ${project.name}`}>View project</Button>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="track" style={`--length:${stopAt(projects.length) + .35}`}>
+      {projects.map((_, index) => <div class="stop" tabindex="-1" style={`--at:${stopAt(index + 1)}`}></div>)}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  @view-transition { navigation: auto; }
+  :global(body) { background: #150810; }
+  .work { --edge: max(20px, 5vw); --foot: clamp(72px, 10svh, 96px); color: white; }
+  canvas, .track { display: none; }
+  .view { position: relative; min-height: 100dvh; overflow: clip; }
+  h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 400; }
+  h1 {
+    position: absolute;
+    inset: auto 0 calc(var(--foot) + 7svh);
+    font-size: min(17vw, 27svh);
+    line-height: 1;
+    text-align: center;
+  }
+
+  article {
+    --wide: min(54vw, 100svh);
+    --middle: calc((100svh - var(--foot)) / 2 + 2svh);
+  }
+  .preview {
+    position: absolute;
+    top: calc(var(--middle) - var(--wide) * .328);
+    right: var(--edge);
+    width: var(--wide);
+    aspect-ratio: 1440 / 945;
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    border-radius: clamp(10px, 1.2vw, 20px);
+    corner-shape: var(--frame-shape, round);
+    background: var(--ground);
+  }
+  .preview img { display: block; width: 100%; height: auto; }
+  .preview :global(.cluster) { width: 74%; margin: auto; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .preview img { transition: scale .6s cubic-bezier(.22,.72,.14,1); }
+    .preview:hover img { scale: 1.025; }
+  }
+  article .words {
+    position: absolute;
+    left: var(--edge);
+    top: 0;
+    height: calc(var(--middle) * 2);
+    width: calc(100vw - var(--wide) - 2 * var(--edge) - 3vw);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    --button-size: clamp(16px, 1.15vw, 19px);
+    --button-height: clamp(46px, 5.6svh, 58px);
+  }
+  h2 { font-size: clamp(38px, 4.9vw, 88px); line-height: 1.05; letter-spacing: -.03em; white-space: nowrap; }
+  .words p { margin: 0 0 1.5em; max-width: 24em; font: 400 clamp(16px, 1.25vw, 20px)/1.45 var(--font-studio); text-wrap: pretty; }
+  .words .kind { margin: .5em 0 1.4em; opacity: .75; }
+
+  .index {
+    display: flex;
+    gap: clamp(20px, 3vw, 48px);
+    padding: 0 var(--edge) max(2.4svh, 16px, env(safe-area-inset-bottom));
+  }
+  .index a {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    color: white;
+    text-decoration: none;
+    font: 400 clamp(15px, 1.1vw, 18px)/1.2 var(--font-studio);
+  }
+  .index .name { opacity: calc(.65 + .35 * var(--lit, 0)); }
+  .index .line { grid-row: 2; height: 2px; margin-top: 5px; }
+  .line span { display: block; height: 2px; background: white linear-gradient(90deg, #ffacc5, white 50%, #9affff); transform: scaleX(var(--lit, 0)); transform-origin: left; }
+  .index a:is(:hover, :focus-visible) .name { opacity: 1; }
+  .index a:focus-visible { outline: 2px solid white; outline-offset: 4px; border-radius: 4px; }
+
+  :global(html[data-descent='on']) {
+    canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .stage { position: sticky; top: 0; height: 100dvh; margin-bottom: -100dvh; overflow: clip; isolation: isolate; }
+    .view { position: static; min-height: 0; overflow: visible; }
+    .view:not(.here) :is(.words, .preview):not([style*='transform']) { visibility: hidden; }
+    .view :is(.words, .preview) { z-index: 3; }
+    .view:not(.here) :is(.words, .preview) { pointer-events: none; }
+    .view:not(.here) :global(.cluster *) { animation-play-state: paused; }
+    .index { position: absolute; inset: auto 0 0; z-index: 4; }
+    .track { display: block; position: relative; height: calc((var(--length) + 1) * 100dvh); pointer-events: none; }
+    .stop { position: absolute; top: calc(var(--at) * 100dvh); }
+    .stop:focus { outline: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    :global(html[data-descent='on']) {
+      .work { --after: calc(100dvh + var(--footer-clearance)); margin-bottom: calc(-1 * var(--after)); }
+      .track { height: calc((var(--length) + 1) * 100dvh + var(--after)); }
+    }
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    h1 { font-size: 25vw; bottom: calc(var(--foot) + 12svh); }
+    article { --wide: min(calc(100vw - 2 * var(--edge)), 62svh); }
+    .preview { top: 14svh; right: calc(50vw - var(--wide) / 2); }
+    article .words {
+      top: calc(14svh + var(--wide) * .656 + 3.5svh);
+      left: calc(50vw - var(--wide) / 2);
+      width: var(--wide);
+      height: auto;
+      justify-content: flex-start;
+    }
+    .index { justify-content: space-between; }
+  }
+  @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+    .work { --foot: 52px; }
+    article { --wide: min(46vw, 92svh); }
+    .words p { margin-bottom: .8em; }
+    .words .kind { margin: .2em 0 .6em; }
+  }
+</style>
+
+<script>
+  import { descend } from '../components/work/descent/descend';
+  import { stage } from '../components/travel/stage';
+  stage(() => descend(document.querySelector<HTMLElement>('.stage')!));
+</script>

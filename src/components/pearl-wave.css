@@ -9,3 +9,20 @@
     #c4f6ff36 calc(var(--edge) + 17%),
     #ffffff12 calc(var(--edge) + 32%));
 }
+
+@property --luzir-light {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  h1.wordmark .signature, h2.wordmark.lit .signature, .pearl-wave.illuminate {
+    --progress: var(--luzir-light);
+    animation: illuminate 1.5s cubic-bezier(.36,.1,.28,1) backwards;
+  }
+  @keyframes illuminate {
+    from { --luzir-light: -.12; opacity: 0; }
+    28% { opacity: 1; }
+    to { --luzir-light: 1; }
+  }
+}

@@ -1,0 +1,46 @@
+---
+import bolotas from './bolotas.json';
+
+// Left, top and width in percent of the cluster, then the way each one comes in, in its own widths.
+const places = [
+  { name: 'Montréal', left: 30, top: 20, width: 42, from: [-1.1, .5] },
+  { name: 'hello', left: 1, top: 2, width: 26, from: [-2.4, -1.2] },
+  { name: 'Twitch', left: 75, top: 54, width: 24, from: [2.6, 1.6] },
+  { name: 'garnet', left: 72, top: -5, width: 22, from: [1.6, -3] },
+  { name: 'ocean', left: 5, top: 62, width: 21, from: [-3, 1.8] },
+].map(place => ({ ...place, face: bolotas.faces.find(({ name }) => name === place.name)! }));
+---
+<div class="cluster">
+  {places.map(({ face, left, top, width, from: [x, y] }, index) => (
+    <svg viewBox={face.box} set:html={face.svg}
+      style={`left:${left}%;top:${top}%;width:${width}%;--x:${x * 100}%;--y:${y * 100}%;--spin:${x * 40}deg;--wait:${index * -1.7}s`} />
+  ))}
+</div>
+
+<style>
+  .cluster { position: relative; aspect-ratio: 1440 / 945; }
+  svg {
+    position: absolute;
+    height: auto;
+    overflow: visible;
+    translate: calc(var(--away, 0) * var(--x)) calc(var(--away, 0) * var(--y));
+    rotate: calc(var(--away, 0) * var(--spin));
+  }
+  svg > :global(g:last-child) {
+    transform-box: fill-box;
+    transform-origin: center;
+    translate: calc(var(--look-x, 0) * 6px) calc(var(--look-y, 0) * 6px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { animation: float 7s var(--wait) ease-in-out infinite alternate; }
+    svg > :global(g:last-child) { animation: blink 4.6s var(--wait) infinite; }
+    @keyframes float {
+      from { transform: translate(-3%, 5%) rotate(-4deg); }
+      to { transform: translate(4%, -6%) rotate(5deg); }
+    }
+    @keyframes blink {
+      0%, 95%, 100% { transform: none; }
+      97.5% { transform: scaleY(.08); }
+    }
+  }
+</style>

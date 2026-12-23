@@ -1,0 +1,21 @@
+<script is:inline>
+  // Runs in the head, so a visit that skips the intro never paints a frame of it.
+  (() => {
+    try {
+      if (sessionStorage.getItem('intro')) return;
+      const remember = () => sessionStorage.setItem('intro', 'seen');
+      // A page prepared in the background only counts once the visitor opens it.
+      if (document.prerendering) document.addEventListener('prerenderingchange', remember, { once: true });
+      else remember();
+    } catch {
+      // Without storage the intro could repeat on every page, so it stays off.
+      return;
+    }
+    const [visit] = performance.getEntriesByType('navigation');
+    const fromThisSite = document.referrer.startsWith(location.origin + '/');
+    const toSection = !['', '#top'].includes(location.hash);
+    if (fromThisSite || toSection || ['reload', 'back_forward'].includes(visit?.type)
+      || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.dataset.loading = 'on';
+  })();
+</script>

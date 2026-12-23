@@ -1,0 +1,75 @@
+---
+import still from './poppy.webp?url';
+---
+<div class="garden" aria-hidden="true">
+  <div class="poppy">
+    <!-- A frame from this mesh stays visible until the first WebGL draw. -->
+    <img src={still} alt="" width="920" height="1580" fetchpriority="high" />
+    <canvas></canvas>
+  </div>
+  <canvas class="companion"></canvas>
+</div>
+<style>
+  .garden { position:absolute; inset:0; isolation:isolate; }
+  canvas, img { position:absolute; inset:0; width:100%; height:100%; }
+  /* Give the rotating petals room beyond the resting silhouette. */
+  .companion:not(:global(.ready)) { visibility:hidden; }
+  .companion:global(.ready) { animation:arrive 1.2s ease-out; }
+  @keyframes arrive { from { opacity:0; } }
+  .poppy canvas { inset:-10% -30%; width:160%; height:120%; }
+  /* Light the bloom throws into the mist behind it. */
+  .poppy::before {
+    content:'';
+    position:absolute;
+    --size:1.25;
+    --shape:calc(790/460);
+    left:0;
+    top:0;
+    width:calc(100% * var(--size));
+    aspect-ratio:1;
+    transform:translate(calc(-50% + var(--bloom-x,46%)/var(--size)),calc(-50% + var(--bloom-y,35%)*var(--shape)/var(--size))) scale(calc(1 + .14 * var(--pulse,0)));
+    opacity:calc(.6 + .4 * var(--pulse,0));
+    background:radial-gradient(closest-side,#f39a9291,#be465a66 38%,#be465a21 70%,transparent);
+  }
+  .poppy:has(canvas.ready) img { display:none; }
+  .poppy {
+    position:absolute;
+    width:min(44vw,72svh);
+    height:auto;
+    aspect-ratio:460/790;
+    left:50%;
+    top:60%;
+    transform-origin:50% 42%;
+    transform:translate(-50%,-42%) scale(.66);
+  }
+  @media (max-aspect-ratio:1/1), (max-width:700px) {
+    .poppy { width:min(100vw,54svh); top:56%; transform:translate(-50%,-42%) scale(.93); }
+    .poppy canvas, img { mask-image:linear-gradient(black 62%,transparent 75%); }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .poppy {
+      --slide:calc(-25vw * var(--shift,0));
+      --zoom:calc(.66 + .34 * var(--shift,0) + .52 * var(--closeup,0));
+      transform:translate(calc(-50% + var(--slide)),calc(-42% - 10svh * var(--exit,0))) scale(var(--zoom));
+    }
+    @media (max-aspect-ratio:1/1), (max-width:700px) {
+      .poppy { --slide:0px; --zoom:calc(.93 + .24 * var(--closeup,0)); }
+      .poppy, .companion { opacity:calc(1 - var(--shift,0)); }
+    }
+  }
+  @media (prefers-reduced-motion:reduce) { .companion { display:none; } }
+  @media (forced-colors:active) { .garden { display:none; } }
+</style>
+<script>
+  import { mountFlower } from './render.js';
+  import { stage } from '../travel/stage';
+  import { mountCompanion, openCompanion } from '../creatures/butterfly/companion.js';
+  const canvas = document.querySelector<HTMLCanvasElement>('.poppy canvas')!;
+  const companion = document.querySelector<HTMLCanvasElement>('.companion')!;
+  stage(() => {
+    // Opening it after the flower draws would hold the page until those drawings are finished.
+    openCompanion(companion);
+    return mountFlower(canvas);
+  });
+  stage(() => mountCompanion(companion, canvas.parentElement!));
+</script>

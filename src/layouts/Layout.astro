@@ -1,0 +1,84 @@
+---
+import butterfly from '../../design/brand/Luzir-Butterfly.svg?url';
+import display from '../../design/type/fonts/LuzirDisplay-Regular.woff2?url';
+import studio from '../../design/type/fonts/LuzirStudio-Regular.woff2?url';
+import displayLicense from '../../design/type/fonts/Bodoni-OFL.txt?url';
+import studioLicense from '../../design/type/fonts/Outfit-OFL.txt?url';
+import StudioPanels from '../components/StudioPanels.astro';
+import StudioFooter from '../components/StudioFooter.astro';
+import Reveal from '../components/ui/Reveal.astro';
+import StudioNav from '../components/StudioNav.astro';
+import IntroGate from '../components/IntroGate.astro';
+import Loader from '../components/Loader.astro';
+import Travel from '../components/travel/Travel.astro';
+import ViewportFrame from '../components/ViewportFrame.astro';
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <IntroGate />
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={studio} as="font" type="font/woff2" crossorigin />
+    <link rel="license" href={displayLicense} />
+    <link rel="license" href={studioLicense} />
+    <link rel="icon" type="image/svg+xml" href={butterfly} />
+    <title>{title}</title>
+    <meta name="author" content="Adam Ousmer" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body id="top">
+    <Loader />
+    <Travel />
+    <slot name="skip" />
+    <StudioNav />
+    <main>
+      <slot />
+    </main>
+    <slot name="footer"><StudioFooter /></slot>
+    <StudioPanels />
+    <ViewportFrame />
+    <Reveal />
+    <script>
+      import 'lenis/dist/lenis.css';
+      import { setupScrolling } from './scroll';
+      setupScrolling();
+    </script>
+  </body>
+</html>
+
+<style>
+  html {
+    --studio-white: #fff;
+    --footer-clearance: clamp(120px, 28svh, 320px);
+    --frame-radius: 10px;
+    --frame-width: clamp(4px, .7vmin, 8px);
+    scrollbar-width: none;
+  }
+  @supports (corner-shape: superellipse(1.45)) {
+    html { --frame-radius: 13px; --frame-shape: superellipse(1.45); }
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  /* Keep the preceding scene behind the footer fade, including sticky skies. */
+  main::after {
+    content: '';
+    display: block;
+    height: var(--footer-clearance);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    /* Extend sticky bounds without pushing the footer down. */
+    main { margin-bottom: -100dvh; isolation: isolate; }
+    main::after { height: calc(100dvh + var(--footer-clearance)); }
+  }
+  body {
+    margin: 0;
+    background: #121112;
+  }
+</style>

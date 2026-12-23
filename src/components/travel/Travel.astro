@@ -1,0 +1,42 @@
+---
+import './travel.css';
+import { projects, projectPath } from '../studio';
+
+const words = Object.fromEntries([
+  ['/', 'LUZIR'],
+  ['/work', 'WORK'],
+  ...projects.map(project => [projectPath(project), project.name]),
+  ['/contact', 'CONTACT'],
+]);
+const here = Astro.routePattern.replace('[slug]', Astro.params.slug ?? '');
+const letters = [...(words[here] ?? 'LUZIR').replace(/\s/g, '\u00a0')];
+---
+<div class="veil" aria-hidden="true" data-here={here} data-words={JSON.stringify(words)}>
+  <div class="night"></div>
+  <div class="front"></div>
+  <div class="aura"></div>
+  <div class="word dim" style={`--count:${letters.length}`}>{letters.map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}</div>
+  <div class="lamp">
+    <div class="word lit" style={`--count:${letters.length}`}>{letters.map((letter, i) => <span style={`--i:${i}`}>{letter}</span>)}</div>
+  </div>
+</div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    try {
+      const [left, way] = (sessionStorage.getItem('travel') ?? '').split(' ').map(Number);
+      sessionStorage.removeItem('travel');
+      if (root.dataset.loading || !(Date.now() - left < 15000)) return;
+      document.querySelector('.veil').style.setProperty('--way', way === -1 ? -1 : 1);
+      root.dataset.travel = 'arriving';
+      // Never leave a page covered if its scripts fail to load.
+      setTimeout(() => {
+        if (root.dataset.travel === 'arriving') delete root.dataset.travel;
+      }, 9000);
+    } catch {}
+  })();
+</script>
+<script>
+  import { setupTravel } from './travel';
+  setupTravel(document.querySelector<HTMLElement>('.veil')!);
+</script>

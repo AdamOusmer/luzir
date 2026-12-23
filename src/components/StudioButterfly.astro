@@ -19,6 +19,7 @@
     transform-origin: var(--hinge) center;
     transform: rotateY(calc(var(--angle) * (1 - var(--unfold, 1))));
     filter: drop-shadow(0 0 3px #fff9) drop-shadow(0 0 16px var(--bloom));
+    will-change: transform;
   }
   span::before {
     content: '';

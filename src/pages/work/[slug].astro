@@ -1,0 +1,101 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ProjectPoster from '../../components/work/ProjectPoster.astro';
+import ItsBagelBot from '../../components/work/cases/ItsBagelBot.astro';
+import Bolota from '../../components/work/cases/Bolota.astro';
+import LuzirType from '../../components/work/cases/LuzirType.astro';
+import { projects } from '../../components/studio';
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const cases = {
+  itsbagelbot: {
+    Body: ItsBagelBot,
+    lead: 'Streamers connect their channel, then set everything up in the browser. Every finished feature is free.',
+    facts: { Role: 'Design, development and hosting', 'Built with': 'Go, Elixir, SvelteKit, Astro' },
+    link: { label: 'Read the docs', href: 'https://docs.itsbagelbot.com' },
+  },
+  bolota: {
+    Body: Bolota,
+    lead: 'Give it a name and it draws a small creature. Put it on a page and the creature comes to life.',
+    facts: { Role: 'Design and development', 'Built with': 'TypeScript, SVG' },
+    link: { label: 'View on GitHub', href: 'https://github.com/AdamOusmer/bolota' },
+  },
+  'luzir-type': {
+    Body: LuzirType,
+    lead: 'Two of them grew out of the studio’s own logo. All three are free to download and use.',
+    facts: { Role: 'Type design and website', Formats: 'TTF, WOFF2' },
+    link: { label: 'View on GitHub', href: 'https://github.com/AdamOusmer/luzir-type' },
+  },
+};
+const { Body, lead, facts, link } = cases[project.slug];
+---
+<Layout title={`${project.name} — Luzir Studio`} description={project.summary}>
+  <div class="case">
+    <div class="opening" data-layer="cover"><ProjectPoster project={project} opening /></div>
+    <div class="story" style={`--ground:${project.ground}`}>
+      <div class="overview">
+        <p class="lead">{lead}</p>
+        <dl>
+          <div><dt>Project</dt><dd>{project.category}</dd></div>
+          {Object.entries(facts).map(([term, detail]) => <div><dt>{term}</dt><dd>{detail}</dd></div>)}
+          <div><dt>Started</dt><dd>{project.year}</dd></div>
+          <div><dt>More</dt><dd><a href={link.href}>{link.label}</a></dd></div>
+        </dl>
+      </div>
+      <Body />
+    </div>
+  </div>
+  <div class="next"><ProjectPoster project={next} label="Next project" /></div>
+</Layout>
+
+<style>
+  :global(body) { background: #210e18; }
+  .story {
+    position: relative;
+    padding: clamp(72px, 15svh, 170px) max(20px, 5vw) clamp(110px, 24svh, 260px);
+    background: var(--ground);
+    color: white;
+    font-family: var(--font-studio);
+  }
+  /* The poster stays put while the story slides over it. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .opening { position: sticky; top: 0; }
+    .story {
+      border-radius: calc(var(--frame-radius) + var(--frame-width)) calc(var(--frame-radius) + var(--frame-width)) 0 0;
+      corner-shape: var(--frame-shape, round);
+    }
+  }
+  .overview { display: grid; grid-template-columns: 6fr 5fr; gap: 48px 8vw; }
+  .overview > p {
+    margin: 0;
+    font-size: clamp(24px, 2.7vw, 44px);
+    line-height: 1.25;
+    letter-spacing: -.025em;
+    text-wrap: pretty;
+  }
+  dl { margin: 0; border-top: 1px solid #ffffff33; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.4; }
+  dl div { display: grid; grid-template-columns: 8em 1fr; gap: 16px; padding: .8em 0; border-bottom: 1px solid #ffffff33; }
+  dt { color: #ffffffb3; }
+  dd { margin: 0; }
+  a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 480px) {
+    .next { position: sticky; top: 0; }
+  }
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) {
+    .story { padding-inline: 8vw; }
+    .overview { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { caseMotion } from '../../components/work/case-motion';
+  caseMotion(document.querySelector<HTMLElement>('.case')!);
+</script>

@@ -83,6 +83,11 @@ export function setupNav(nav: HTMLElement) {
     position = clamp(position + (target ? 1 : -1)*dt/duration);
     render(position);
     frame = position === target ? 0 : requestAnimationFrame(tick);
+    if (!frame) sealGlass();
+  }
+
+  function sealGlass() {
+    nav.classList.toggle('sealed', !frame && docked && !expanded && position === 1);
   }
 
   function resize() {
@@ -117,9 +122,11 @@ export function setupNav(nav: HTMLElement) {
       frame = 0;
       position = target;
       render(position);
+      sealGlass();
     } else if (!frame && position !== target) {
       previous = performance.now();
       frame = requestAnimationFrame(tick);
+      sealGlass();
     }
   }
 

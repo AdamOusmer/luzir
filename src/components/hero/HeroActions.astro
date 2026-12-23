@@ -2,4 +2,4 @@
 import Button from '../ui/Button.astro';
 import { projectLink } from '../studio';
 ---
-<Button variant="pearl" href={projectLink}>Start a project</Button>
+<Button variant="pearl" href={Astro.routePattern === '/contact' ? '#note' : projectLink}>Start a project</Button>

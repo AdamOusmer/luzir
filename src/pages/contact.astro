@@ -1,0 +1,241 @@
+---
+import '../components/pearl-wave.css';
+import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+import HeroBackground from '../components/hero/HeroBackground.astro';
+import HeroFooter from '../components/hero/HeroFooter.astro';
+import Poppy from '../components/poppy/Poppy.astro';
+import { email } from '../components/studio';
+---
+<Layout
+  title="Contact Luzir Studio"
+  description="Tell Luzir Studio in Montréal about your project or collaboration."
+>
+  <a slot="skip" class="skip" href="#note">Skip to contact form</a>
+  <div class="scene dive">
+    <HeroBackground />
+    <Poppy />
+    <header id="hello">
+      <h1 class="pearl-wave illuminate">Contact</h1>
+      <HeroFooter next={{ href: '/work', label: 'See our work' }} />
+    </header>
+  </div>
+  <div class="travel" aria-hidden="true"></div>
+  <!-- Keep the link destination in normal flow while the form is pinned. -->
+  <div id="note" role="group" tabindex="-1" aria-labelledby="note-title"></div>
+  <section aria-labelledby="note-title">
+    <div class="letter">
+      <h2 id="note-title" class="pearl-wave">Let’s work<br/>together.</h2>
+      <form action="/api/contact" method="post">
+        <label>Name
+          <input name="name" autocomplete="name" required maxlength="100" pattern=".*\S.*" />
+        </label>
+        <label>Email
+          <input name="email" type="email" autocomplete="email" required maxlength="254" />
+        </label>
+        <label>Your project
+          <textarea name="message" rows="3" required maxlength="3000"></textarea>
+        </label>
+        <label hidden>Leave empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <div class="send">
+          <Button type="submit">Send message</Button>
+          <p role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <p class="direct">
+        <a id="email" href={`mailto:${email}`}>{email}</a>
+        <button id="copy" type="button" aria-label="Copy email address" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="8" y="8" width="13" height="13" rx="3"/>
+            <path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>
+          </svg>
+          <span role="status"></span>
+        </button>
+      </p>
+    </div>
+  </section>
+</Layout>
+<style>
+  :global(body) { color:white; background:#210e18; --edge:clamp(20px,3.4vw,64px); }
+  a { color:inherit; text-decoration:none; }
+  .skip { position:fixed; top:-5rem; left:1rem; z-index:9; }
+  .skip:focus { top:1rem; background:black; padding:1rem; }
+  .scene {
+    position:sticky; top:0; height:100dvh; margin-bottom:-100dvh;
+    overflow:clip; pointer-events:none; isolation:isolate;
+  }
+  header {
+    position:absolute; inset:0; color:white; text-align:center;
+    opacity:calc(1 - var(--exit,0));
+  }
+  header :global(aside) { pointer-events:auto; translate:0 calc(10svh * var(--exit,0)); }
+  h1 {
+    position:absolute; inset:22svh 0 auto; margin:0;
+    font:400 min(15vw,17svh,11rem)/1 var(--font-display);
+    letter-spacing:-.016em; text-transform:uppercase;
+    transform:translateY(-50%); translate:0 calc(-7svh * var(--exit,0));
+    scale:calc(1 - .065 * var(--exit,0));
+    filter:drop-shadow(0 0 2px #fffb) drop-shadow(0 0 10px #ffffff5c);
+  }
+  .travel { height:154svh; pointer-events:none; }
+  section {
+    box-sizing:border-box; position:relative; min-height:100dvh;
+    display:grid; align-items:center; justify-items:end; padding:96px 10vw;
+  }
+  .letter { width:min(40vw,40rem); }
+  h2 {
+    display:inline-block; padding:.2em .14em; margin:-.2em -.14em;
+    font:400 min(5.6vw,9svh,84px)/1.06 var(--font-display);
+    letter-spacing:-.035em;
+    filter:drop-shadow(0 0 .065em #ffffff72) drop-shadow(0 0 .17em #d5eeff42);
+  }
+  form { display:grid; grid-template-columns:1fr 1fr; column-gap:clamp(20px,2.4vw,40px); margin-top:clamp(24px,4.5svh,48px); }
+  label:nth-of-type(3), .send { grid-column:1/-1; }
+  .send { display:flex; align-items:center; flex-wrap:wrap; gap:10px 20px; }
+  .send p { flex:1 1 12em; margin:0; }
+  form[aria-busy="true"] { cursor:wait; }
+  .direct { display:flex; align-items:center; gap:2px; margin:clamp(18px,3.4svh,36px) 0 0; }
+  #email { padding-block:6px; font-size:clamp(18px,1.6vw,25px); }
+  #email:hover { text-decoration:underline; text-underline-offset:.18em; text-decoration-thickness:1px; }
+  #copy {
+    position:relative; width:44px; height:44px; padding:0; border:0;
+    background:none; color:#ffffffbd; cursor:pointer; transition:color .3s;
+  }
+  #copy:is(:hover,:focus-visible) { color:#a7fffa; }
+  svg { display:block; margin:auto; }
+  #copy span { position:absolute; top:50%; left:100%; translate:0 -50%; white-space:nowrap; font:400 14px/1 var(--font-studio); color:white; }
+  @media (prefers-reduced-motion:no-preference) and (scripting:enabled) {
+    section { position:sticky; top:var(--pin,0px); }
+  }
+  label:not([hidden]) {
+    display:block;
+    font-size:clamp(15px,1.15vw,19px);
+    margin-bottom:clamp(16px,2.6svh,32px);
+    transition:color .3s;
+  }
+  label:focus-within { color:#a7fffa; }
+  input, textarea {
+    display:block; box-sizing:border-box; width:100%; padding:6px 0;
+    font:400 clamp(17px,1.4vw,22px)/1.4 var(--font-studio);
+    color:white; border:0; border-radius:0; border-bottom:1px solid #ffffff66;
+    background:linear-gradient(90deg,#6ce6e2,white) left bottom/0 2px no-repeat;
+    transition:background-size .45s;
+  }
+  input:focus, textarea:focus { outline:none; background-size:100% 2px; }
+  textarea { resize:vertical; }
+  @media (prefers-reduced-motion:no-preference) {
+    .letter:not(:focus-within) { opacity:var(--arrival,1); }
+    h2 { --progress:var(--studio-progress,1); }
+    h1, h2 { background:var(--wave); background-clip:text; color:transparent; }
+  }
+  @media (max-aspect-ratio:1/1), (max-width:700px) {
+    section { padding-inline:9vw; justify-items:center; }
+    h1 { top:max(120px,23svh); font-size:min(15.5vw,14svh); }
+    .letter { width:min(82vw,520px); }
+    form { grid-template-columns:1fr; }
+    h2 { font-size:min(10.5vw,8svh); }
+  }
+  @media (max-height:540px) {
+    section { padding-block:72px; }
+    h1 { top:29svh; font-size:13svh; }
+  }
+  @media (prefers-reduced-motion:reduce), (scripting:none) {
+    .scene { position:relative; margin-bottom:0; }
+    .travel { display:none; }
+    section { background:linear-gradient(120deg,#401527,#102c36); }
+  }
+  @media (forced-colors:active) {
+    .pearl-wave { color:CanvasText !important; }
+  }
+</style>
+<script>
+  import { email } from '../components/studio';
+  import { ramp } from '../components/journey';
+  import { lenis } from '../layouts/scroll';
+
+  const form = document.querySelector<HTMLFormElement>('main form')!;
+  const note = document.getElementById('note')!;
+  const sheet = form.closest('section')!;
+  const intro = document.getElementById('hello')!;
+  const scene = document.querySelector<HTMLElement & { progress?:number }>('.scene')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let noteTop = note.offsetTop;
+  function updateProgress() {
+    const turn = reduced.matches ? 0 : Math.min(1, Math.max(0, scrollY / noteTop));
+    scene.progress = turn;
+    if (intro.inert !== (turn >= .42)) intro.inert = turn >= .42;
+    scene.style.setProperty('--exit', String(ramp(turn, 0, .42)));
+    scene.style.setProperty('--shift', String(ramp(turn, .32, .83)));
+    scene.style.setProperty('--closeup', String(Math.sin(Math.PI * ramp(turn, 0, .86))));
+    sheet.style.setProperty('--arrival', String(reduced.matches ? 1 : ramp(turn, .65, .76)));
+    sheet.style.setProperty('--studio-progress', String(reduced.matches ? 1 : ramp(turn, .59, .91)));
+  }
+  reduced.addEventListener('change', updateProgress);
+  window.addEventListener('scroll', updateProgress, { passive:true });
+  window.addEventListener('resize', () => { noteTop = note.offsetTop; updateProgress(); });
+  updateProgress();
+  function measureSheet() {
+    sheet.style.setProperty('--pin', Math.min(0, innerHeight - sheet.offsetHeight) + 'px');
+  }
+  new ResizeObserver(measureSheet).observe(sheet);
+  window.addEventListener('resize', measureSheet);
+  measureSheet();
+  // The footer pins its transition over the form. Focus and typing bring the form back.
+  const footer = document.getElementById('contact')!;
+  for (const type of ['focusin', 'input']) form.addEventListener(type, event => {
+    if (!(event.target instanceof HTMLElement) || !lenis) return;
+    if (footer.getBoundingClientRect().top < 0) {
+      const within = event.target.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+      lenis.scrollTo(note.offsetTop + Math.max(0, within - innerHeight/2), { immediate:true });
+    }
+  });
+
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const feedback = form.querySelector('p')!;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const data = new FormData(form);
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    feedback.textContent = 'Sending…';
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        feedback.textContent = result.error || 'Couldn’t send your message. Please try again.';
+        return;
+      }
+      feedback.textContent = result.preview
+        ? 'Preview only. Your message was validated locally.'
+        : 'Thank you. Your message is on its way.';
+      const current = new FormData(form);
+      if (!result.preview && [...data].every(([key, value]) => current.get(key) === value)) form.reset();
+    } catch {
+      feedback.textContent = 'Couldn’t confirm delivery. Your message is still here.';
+    } finally {
+      submit.disabled = false;
+      form.removeAttribute('aria-busy');
+    }
+  });
+
+  const copy = document.querySelector<HTMLButtonElement>('#copy')!;
+  const status = copy.querySelector('span')!;
+  copy.hidden = !navigator.clipboard;
+  let reset: number;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      status.textContent = 'Email copied';
+    } catch {
+      status.textContent = 'Copy failed';
+    }
+    clearTimeout(reset);
+    reset = window.setTimeout(() => status.textContent = '', 2200);
+  };
+</script>

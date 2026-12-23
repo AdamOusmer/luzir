@@ -1,0 +1,43 @@
+---
+import bolotas from './bolotas.json';
+---
+<div class="pile">
+  {bolotas.faces.map(({ svg, box }) => (
+    <svg viewBox={box} style={`--span:${box.split(' ')[2]}`} set:html={svg} />
+  ))}
+</div>
+
+<style>
+  .pile {
+    position: absolute;
+    inset: auto 5vw max(9svh, 48px);
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: 1.6vw;
+    max-width: 170svh;
+    margin-inline: auto;
+  }
+  svg { flex: var(--span) 1 0; min-width: 0; height: auto; overflow: visible; }
+  .pile:not(.loose) svg:nth-child(n+7) { display: none; }
+  .pile.loose { display: block; inset: 0; max-width: none; }
+  .loose svg { position: absolute; top: 0; left: 0; will-change: transform; }
+  svg > :global(g:last-child) { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    svg > :global(g:last-child) { animation: blink 4.6s var(--wait, 0s) infinite; }
+    @keyframes blink {
+      0%, 95%, 100% { transform: none; }
+      97.5% { transform: scaleY(.08); }
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .pile:not(.loose) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4svh 5vw; inset-inline: 8vw; }
+    .pile:not(.loose) svg { width: 100%; }
+  }
+</style>
+
+<script>
+  import { pile } from './pile';
+  import { stage } from '../travel/stage';
+  document.querySelectorAll<HTMLElement>('.pile').forEach(element => stage(() => pile(element)));
+</script>

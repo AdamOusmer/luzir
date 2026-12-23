@@ -4,6 +4,7 @@ uniform float viewportHeight;
 uniform float time;
 uniform float progress;
 uniform float journey;
+uniform float dawn;
 uniform bool softenIslands;
 uniform bool atmosphereOnly;
 uniform vec2 stages;
@@ -20,8 +21,6 @@ uniform vec3 backLeft;
 uniform vec3 backRight;
 uniform vec3 skyLeft;
 uniform vec3 skyRight;
-uniform vec3 rimLeft;
-uniform vec3 rimRight;
 uniform vec3 cloudLeft;
 uniform vec3 cloudRight;
 uniform vec3 mistTint;
@@ -54,8 +53,31 @@ float mist(vec2 p) {
   return sum;
 }
 
-float glow(float d, float radius) {
-  return exp(-d*d/(radius*radius));
+#include <rim-light>
+
+// During the opening one light runs along the middle fold and exposes
+// the landscape in its wake. `dawn` stays at 1 afterwards.
+float firstLight() {
+  float t = clamp(dawn/.7,0.,1.);
+  return mix(-.03,1.12,mix(t,t*t*(3.-2.*t),.8));
+}
+
+vec3 comet(float d, float path) {
+  float behind = firstLight()-path;
+  float head = glow(behind,.024);
+  float tail = step(0.,behind)*exp(-behind*7.);
+  float body = glow(d,.005)+.34*glow(d,.04)+.2*glow(d,.17)*exp(-abs(behind)*9.);
+  vec3 tint = mix(vec3(1.,.72,.78),vec3(.72,.98,1.),smoothstep(.2,.7,path));
+  return tint*body*(3.*head+1.2*tail)*(1.-smoothstep(.6,.78,path))*(1.-smoothstep(.5,.8,dawn));
+}
+
+vec3 expose(vec3 color, vec2 uv) {
+  float reach = firstLight()*1.5-uv.x-.42*abs(uv.y-.36)-.02;
+  float lit = max(smoothstep(0.,.62,reach),smoothstep(.62,1.,dawn));
+  // A steep curve keeps only the brightest rims before the light arrives.
+  float level = max(dot(color,vec3(.3,.5,.2)),.001);
+  vec3 ember = color*pow(level,mix(3.4,0.,lit))*mix(.62*smoothstep(0.,.3,dawn),1.,lit);
+  return mix(vec3(.05,.02,.037),vec3(0.),lit) + ember*(1.+.4*lit*(1.-dawn));
 }
 
 // Follow a parcel back through a gently rotating current. The paired
@@ -112,20 +134,6 @@ float arc(float x) {
 vec3 shadow(vec3 light, float distanceToEdge, float strength) {
   float shade = .34*glow(distanceToEdge,.115) + .19*glow(distanceToEdge,.029);
   return light * (1. - strength*shade*vec3(1.,.96,.67));
-}
-
-// The soft reflection spreads further into the air than onto the surface.
-// Offset the brightest part of each pass so only one fold leads at a time.
-vec3 rimLight(float d, float path, float phase, float x) {
-  float offset = fract(.69*path - time/19. + phase + .5) - .5;
-  float beam = glow(offset,.103);
-  float energy = .28+.72*glow(fract(phase-time/19.+.86)-.5,.21);
-  vec3 tint = mix(rimLeft,rimRight,smoothstep(.39,.73,x));
-  float spread = mix(.036,.084,smoothstep(-.009,.014,d));
-  float reflection = glow(d,.0026)*(.115+.19*beam);
-  float core = glow(d-.004,.017)*beam*energy;
-  float halo = glow(d,spread)*(.046+.61*beam*energy);
-  return vec3(1.,.97,.92)*(reflection+core) + tint*halo;
 }
 
 // A pocket of vapour sits between two folds. The nearer edge casts
@@ -260,7 +268,7 @@ vec3 landscape(vec2 p, float extent) {
   float farPath = x > .43 ? 1.-x : .57+.28*farRim.y;
   vec2 upperGap = (vec2(x,y)-vec2(.283,.34))/vec2(.137,.122);
   float upperMask = exp(-dot(upperGap,upperGap));
-  color += rimLight(farDistance,farPath,-.06,x)*.72*(1.-.92*upperMask);
+  color += rimLight(farDistance,farPath,farPhase,x)*.72*(1.-.92*upperMask);
 
   // The broad left sweep wraps around one continuous, softly lit edge.
   y = pixelY-middleDrop;
@@ -319,7 +327,8 @@ vec3 landscape(vec2 p, float extent) {
 
   vec2 lowerGap = (vec2(x,y)-vec2(.707,.625))/vec2(.126,.164);
   float lowerMask = exp(-dot(lowerGap,lowerGap));
-  color += rimLight(midDistance,midPath,-.38,x)*(1.-.86*lowerMask);
+  color += rimLight(midDistance,midPath,midPhase,x)*(1.-.86*lowerMask);
+  if (dawn < 1.) color += comet(midDistance,midPath);
 
   // One continuous sweep, nearly level at the bottom and rounding off
   // towards the right. Its upper shoulder picks up the light across the gap.
@@ -352,7 +361,7 @@ vec3 landscape(vec2 p, float extent) {
     color += vaporTint*vapor*smoothstep(.68,1.,y);
   }
   float nearPath = (x-.425)/.575;
-  color += rimLight(-d,nearPath,-.705,x)*smoothstep(.34,.425,x)*.78;
+  color += rimLight(-d,nearPath,nearPhase,x)*smoothstep(.34,.425,x)*.78;
   return color;
 }
 
@@ -408,6 +417,7 @@ void main() {
   float y = 1.-uv.y/extent;
   vec3 color = landscape(vec2(uv.x,y),extent);
   if (journey > 0.) color = studioLight(uv, color);
+  if (dawn < 1.) color = expose(color,uv);
   float dim = smoothstep(stages.x,stages.y,progress);
   color *= mix(vec3(1.),vec3(.28,.39,.46),dim);
   float opacity = 1.-smoothstep(.85,1.,dim);

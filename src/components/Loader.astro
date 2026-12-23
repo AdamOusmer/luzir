@@ -1,0 +1,133 @@
+---
+import './loader.css';
+import { beatMs, stops } from './travel/pace';
+
+// The digits stand either side of the butterfly, and the middle one only appears at 100.
+const digits = stops.map(stop => String(stop).padStart(2, '0'));
+const columns = {
+  left: digits.map(text => text[0]),
+  middle: digits.map(text => text.length > 2 ? text[1] : ''),
+  right: digits.map(text => text.at(-1)),
+};
+---
+<div class="loader" aria-hidden="true" data-lenis-prevent data-stops={stops.join()} data-beat={beatMs}>
+  <div class="glow"></div>
+  {Object.entries(columns).map(([side, column]) => (
+    <div class:list={['digit', side]}><div>{column.map(digit => <span>{digit}</span>)}</div></div>
+  ))}
+  <canvas></canvas>
+</div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const loader = document.querySelector('.loader');
+    if (!root.dataset.loading) return loader.remove();
+
+    const longestWaitMs = 5000;
+    const holdMs = 150;
+    const markHoldMs = 380;
+    const leaveMs = 750;
+    const canvas = loader.querySelector('canvas');
+    // A click or a key press goes straight to 100.
+    const skipped = new Promise(done => {
+      addEventListener('pointerdown', done, { once: true });
+      addEventListener('keydown', event => {
+        const shortcut = event.metaKey || event.ctrlKey || event.altKey;
+        if (!shortcut && event.key !== 'Shift') done();
+      });
+    });
+    const pause = ms => new Promise(done => setTimeout(done, ms));
+    // Tabs opened in the background keep the intro until someone looks at them.
+    const watched = new Promise(done => {
+      const look = () => {
+        if (document.hidden || document.prerendering) return;
+        document.removeEventListener('visibilitychange', look);
+        done();
+      };
+      document.addEventListener('visibilitychange', look);
+      document.addEventListener('prerenderingchange', look, { once: true });
+      look();
+    });
+    const nextFrame = () => new Promise(requestAnimationFrame);
+    let becomeMark, hurried = false;
+    skipped.then(() => { hurried = true; });
+
+    let loadedShare = 0, noticed = () => {};
+    const advance = amount => {
+      loadedShare += amount;
+      noticed();
+    };
+    async function until(share) {
+      while (loadedShare < share - .001) await new Promise(done => { noticed = done; });
+    }
+    // The count and the wings move together, one stop at a time.
+    async function perform() {
+      const stops = loader.dataset.stops.split(',').map(Number);
+      await watched;
+      await Promise.race([arrived, skipped, pause(longestWaitMs)]);
+      await Promise.race([pause(350), skipped]);
+      for (let i = 1; i < stops.length; i++) {
+        await Promise.race([until(stops[i] / 100), skipped]);
+        loader.style.setProperty('--stop', i);
+        loader.style.setProperty('--share', stops[i] / 100);
+        await Promise.race([pause(Number(loader.dataset.beat)), skipped]);
+      }
+    }
+    const parsed = new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
+    const loaded = new Promise(done => addEventListener('load', done, { once: true }));
+    const arrived = parsed.then(() => loader.butterfly).then(ready => {
+      becomeMark = ready;
+      if (becomeMark) canvas.classList.add('shown');
+    });
+    const steps = [[parsed, .3], [parsed.then(() => document.fonts.ready), .1], [arrived, .2],
+      [loaded, .2], [parsed.then(() => loader.scenes), .2]];
+
+    async function load() {
+      const ready = Promise.allSettled(steps.map(([step, amount]) => step.then(() => advance(amount), () => {})));
+      const performed = perform();
+      await Promise.race([ready, pause(longestWaitMs), skipped]);
+      advance(1);
+      await performed;
+      await pause(holdMs);
+      // Wait for a visible tab so the entrance is not spent in the background.
+      await nextFrame();
+      await nextFrame();
+    }
+
+    async function leave() {
+      // The butterfly becomes the mark and fades before the page starts its own entrance.
+      if (becomeMark && !hurried) {
+        loader.classList.add('marking');
+        await Promise.race([becomeMark(), skipped]);
+        await Promise.race([pause(markHoldMs), skipped]);
+      }
+      root.dataset.loading = 'leaving';
+      dispatchEvent(new Event('loader:leave'));
+      await pause(leaveMs);
+    }
+
+    load().then(leave).finally(() => {
+      delete root.dataset.loading;
+      becomeMark?.stop();
+      loader.remove();
+    });
+  })();
+</script>
+<script>
+  import { preload } from './travel/preload';
+  import { breathe, staged } from './travel/stage';
+  const loader = document.querySelector<HTMLElement & { butterfly?: Promise<unknown>; scenes?: Promise<void> }>('.loader');
+  if (loader) {
+    loader.scenes = staged(() => {});
+    // The other pages in the menu are fetched now so that changing page is quick.
+    const loaded = new Promise(done => addEventListener('load', done, { once: true }));
+    const { saveData } = (navigator as { connection?: { saveData?: boolean } }).connection ?? {};
+    const menu = document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Main"] a[href]');
+    const pages = new Set(Array.from(menu, link => link.origin + link.pathname));
+    pages.delete(location.origin + location.pathname);
+    if (!saveData) void loaded.then(breathe).then(() => pages.forEach(page => void preload(page, 'low')));
+    loader.butterfly = import('./creatures/butterfly/arrival.js')
+      .then(({ mountArrival }) => mountArrival(loader.querySelector('canvas')!, () => Number(loader.style.getPropertyValue('--share'))))
+      .catch(() => undefined);
+  }
+</script>
