@@ -30,10 +30,10 @@ export async function decodeArtwork(root: HTMLElement): Promise<Artwork> {
   return artwork;
 }
 
-// Redraws the pinned scene so the footer shader can bend it. Returns null while
-// a WebGL canvas in the scene has no readable frame: its buffer only survives
+// Redraws the pinned scene so the footer shader can bend it. `complete` tells whether
+// every WebGL canvas in the scene had a readable frame: its buffer only survives
 // until the browser composites, so call this after the scene's own frame callbacks.
-export function snapshot(stage: HTMLCanvasElement, root: HTMLElement, scrolledPast: number, artwork: Artwork, partial: boolean) {
+export function snapshot(stage: HTMLCanvasElement, root: HTMLElement, scrolledPast: number, artwork: Artwork) {
   const box = stage.getBoundingClientRect();
   const scale = stage.width / box.width;
   const canvas = document.createElement('canvas');
@@ -46,7 +46,7 @@ export function snapshot(stage: HTMLCanvasElement, root: HTMLElement, scrolledPa
   root.querySelector('.dive')?.dispatchEvent(new Event('resurface'));
 
   const range = document.createRange();
-  let complete = true;
+  const samples: CanvasRenderingContext2D[] = [];
 
   function onScreen(area: DOMRect) {
     return area.width > 0 && area.height > 0
@@ -68,7 +68,7 @@ export function snapshot(stage: HTMLCanvasElement, root: HTMLElement, scrolledPa
         pen.clip();
       }
       if (element instanceof HTMLCanvasElement) {
-        if (isBlankWebGL(element)) complete = false;
+        if (!element.getContext('2d')) samples.push(sample(element));
         pen.drawImage(element, area.left, area.top, area.width, area.height);
       } else if (element instanceof HTMLImageElement) {
         paintImage(pen, element, area, style);
@@ -93,16 +93,21 @@ export function snapshot(stage: HTMLCanvasElement, root: HTMLElement, scrolledPa
   }
 
   for (const child of root.children) paint(child, 1);
-  return complete || partial ? canvas : null;
+  return { picture: canvas, complete: () => !samples.some(isBlank) };
 }
 
-function isBlankWebGL(source: HTMLCanvasElement) {
-  if (source.getContext('2d')) return false;
-  const probe = document.createElement('canvas');
-  probe.width = probe.height = 16;
-  const pen = probe.getContext('2d', { willReadFrequently: true })!;
-  pen.drawImage(source, 0, 0, 16, 16);
-  const { data } = pen.getImageData(0, 0, 16, 16);
+const sampleSize = 16;
+
+function sample(source: HTMLCanvasElement) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = sampleSize;
+  const pen = canvas.getContext('2d')!;
+  pen.drawImage(source, 0, 0, sampleSize, sampleSize);
+  return pen;
+}
+
+function isBlank(pen: CanvasRenderingContext2D) {
+  const { data } = pen.getImageData(0, 0, sampleSize, sampleSize);
   return data.every((value, index) => index % 4 === 3 || value === 0);
 }
 

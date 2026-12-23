@@ -98,11 +98,15 @@ export async function mountFinale(footer: HTMLElement) {
   // while the WebGL canvases it drew can still be read.
   function capture(attempt = 1) {
     capturing = true;
-    setTimeout(() => requestAnimationFrame(() => {
+    setTimeout(() => requestAnimationFrame(async () => {
       const past = Math.max(0, -footer.getBoundingClientRect().top - height);
-      const picture = snapshot(canvas, main, past, artwork, attempt === captureAttempts);
-      if (!picture) return capture(attempt + 1);
-      scene.load(picture);
+      const drawnWidth = width, loading = scene;
+      const { picture, complete } = snapshot(canvas, main, past, artwork);
+      // On phones, reading the copy before the graphics chip finishes it holds up the scroll.
+      if (touch.matches) await breathe();
+      if (attempt < captureAttempts && !complete()) return capture(attempt + 1);
+      await loading.load(picture, touch.matches ? 4 : 1);
+      if (width !== drawnWidth || scene !== loading) return capture(attempt);
       capturing = false;
       captured = true;
     }));

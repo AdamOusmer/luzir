@@ -81,7 +81,7 @@ export async function mountCompanion(canvas, flower) {
     }
     [leader,...others] = flock;
   }
-  const halfHeight = size => .5/(wingspan*size*(compact.matches ? .62 : 1));
+  const halfHeight = size => .5*canvas.clientHeight/(innerHeight*wingspan*size*(compact.matches ? .62 : 1));
   function send({ butterfly, size }, { x, y }) {
     const unit = 2*halfHeight(size)/canvas.clientHeight;
     const across = (x-canvas.clientWidth/2)*unit;

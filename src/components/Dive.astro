@@ -22,7 +22,7 @@ import StudioIntro from './StudioIntro.astro';
   .dive { position: relative; --travel: 114svh; }
   .descent { height: var(--travel); pointer-events: none; }
   .dive:has(.viewport > :global(.ocean)) { --travel: 240svh; }
-  #studio { position: absolute; top: var(--travel); height: 100dvh; width: 1px; pointer-events: none; }
+  #studio { position: absolute; top: var(--travel); height: 100lvh; width: 1px; pointer-events: none; }
   .viewport {
     position: sticky;
     top: 0;
@@ -35,9 +35,11 @@ import StudioIntro from './StudioIntro.astro';
   .viewport > :global(:first-child) { z-index: 1; }
   /* The sky spans About and the vitrine. Only the footer overlaps the end of this track. */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    /* Sliding browser bars resize the scene. The margin keeps them from moving the page below it. */
+    .viewport { margin-bottom: calc(100lvh - 100dvh); }
     .dive {
       /* The layout supplies the clearance. Extend the sticky track through it. */
-      --overlap: calc(100dvh + var(--footer-clearance));
+      --overlap: calc(100lvh + var(--footer-clearance));
       margin-bottom: calc(-1 * var(--overlap));
     }
     .dive::after {
@@ -49,8 +51,9 @@ import StudioIntro from './StudioIntro.astro';
   }
   @media (prefers-reduced-motion: reduce), (scripting: none) {
     .descent { display: none; }
-    #studio { top: 100dvh; }
+    #studio { top: 100svh; }
     .viewport { position: relative; height: auto; }
+    .viewport > :global(:is(header, .hero-background)) { height: 100svh; }
     .viewport > :global(.ocean), .viewport > :global(section) { grid-row: 2; }
   }
 </style>
@@ -129,7 +132,7 @@ import StudioIntro from './StudioIntro.astro';
     distance = descent.offsetHeight;
     motion.measure();
     // On short screens show the end before holding the section in place.
-    work.style.setProperty('--work-top', Math.min(0, innerHeight - work.offsetHeight) + 'px');
+    work.style.setProperty('--work-top', `min(0px, 100lvh - ${work.offsetHeight}px)`);
     update();
   });
   resize.observe(dive);

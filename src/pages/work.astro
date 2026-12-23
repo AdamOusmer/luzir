@@ -55,7 +55,7 @@ import { stopAt } from '../components/work/timing';
   :global(body) { background: #150810; }
   .work { --edge: max(20px, 5vw); --foot: clamp(72px, 10svh, 96px); color: white; }
   canvas, .track { display: none; }
-  .view { position: relative; min-height: 100dvh; overflow: clip; }
+  .view { position: relative; min-height: 100svh; overflow: clip; }
   h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 400; }
   h1 {
     position: absolute;
@@ -133,14 +133,14 @@ import { stopAt } from '../components/work/timing';
     .view:not(.here) :is(.words, .preview) { pointer-events: none; }
     .view:not(.here) :global(.cluster *) { animation-play-state: paused; }
     .index { position: absolute; inset: auto 0 0; z-index: 4; }
-    .track { display: block; position: relative; height: calc((var(--length) + 1) * 100dvh); pointer-events: none; }
-    .stop { position: absolute; top: calc(var(--at) * 100dvh); }
+    .track { display: block; position: relative; height: calc((var(--length) + 1) * 100lvh); pointer-events: none; }
+    .stop { position: absolute; top: calc(var(--at) * 100lvh); }
     .stop:focus { outline: none; }
   }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     :global(html[data-descent='on']) {
-      .work { --after: calc(100dvh + var(--footer-clearance)); margin-bottom: calc(-1 * var(--after)); }
-      .track { height: calc((var(--length) + 1) * 100dvh + var(--after)); }
+      .work { --after: calc(100lvh + var(--footer-clearance)); margin-bottom: calc(-1 * var(--after)); }
+      .track { height: calc((var(--length) + 1) * 100lvh + var(--after)); }
     }
   }
 

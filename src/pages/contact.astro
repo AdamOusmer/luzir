@@ -77,10 +77,13 @@ import { email } from '../components/studio';
     scale:calc(1 - .065 * var(--exit,0));
     filter:drop-shadow(0 0 2px #fffb) drop-shadow(0 0 10px #ffffff5c);
   }
-  @media (prefers-reduced-motion:no-preference) { h1 { will-change:translate,scale; } }
+  @media (prefers-reduced-motion:no-preference) {
+    h1 { will-change:translate,scale; }
+    .letter { will-change:opacity; }
+  }
   .travel { height:154svh; pointer-events:none; }
   section {
-    box-sizing:border-box; position:relative; min-height:100dvh;
+    box-sizing:border-box; position:relative; min-height:100lvh;
     display:grid; align-items:center; justify-items:end; padding:96px 10vw;
   }
   .letter { width:min(40vw,40rem); }
@@ -177,10 +180,9 @@ import { email } from '../components/studio';
   window.addEventListener('resize', () => { noteTop = note.offsetTop; updateProgress(); });
   updateProgress();
   function measureSheet() {
-    paint(sheet, '--pin', Math.min(0, innerHeight - sheet.offsetHeight) + 'px');
+    paint(sheet, '--pin', `min(0px, 100lvh - ${sheet.offsetHeight}px)`);
   }
   new ResizeObserver(measureSheet).observe(sheet);
-  window.addEventListener('resize', measureSheet);
   measureSheet();
   // The footer pins its transition over the form. Focus and typing bring the form back.
   const footer = document.getElementById('contact')!;

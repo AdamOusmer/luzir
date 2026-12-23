@@ -73,8 +73,8 @@ const { title, description } = Astro.props;
   }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     /* Extend sticky bounds without pushing the footer down. */
-    main { margin-bottom: -100dvh; isolation: isolate; }
-    main::after { height: calc(100dvh + var(--footer-clearance)); }
+    main { margin-bottom: -100lvh; isolation: isolate; }
+    main::after { height: calc(100lvh + var(--footer-clearance)); }
   }
   body {
     margin: 0;

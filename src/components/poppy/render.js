@@ -259,7 +259,7 @@ export async function mountFlower(canvas, camera = { yaw:0, pitch:0 }) {
     sync();
   });
   function checkForm() {
-    const hidden = (compact.matches || reduced.matches) && scrollY >= noteTop*(reduced.matches ? .56 : .92);
+    const hidden = (compact.matches || reduced.matches) && scrollY >= noteTop*(reduced.matches ? .56 : .83);
     if (hidden === hiddenByForm) return;
     hiddenByForm = hidden;
     sync();

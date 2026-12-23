@@ -29,6 +29,7 @@ const previews = {
 const everyPage = /preload-helper|node_modules\/@liquidglassjs\/|src\/(?:layouts\/(?:native-)?scroll|components\/(?:rest|paint|quality|scene|journey|nav-glass|hero\/(?:colors|first-light|rim-light)|travel\/(?:landing|pace|preload|stage|travel)))\.(?:ts|glsl)/;
 
 const inlineBytes = 3000;
+const assets = 'assets';
 
 // Small entry scripts move into the page, and the files that scripts import download beside them.
 async function flattenScripts(dir) {
@@ -45,9 +46,9 @@ async function flattenScripts(dir) {
     const wanted = new Set(scripts);
     for (const path of wanted) {
       const code = await source(path);
-      for (const [, name] of code.matchAll(/(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/g)) wanted.add(`/_astro/${name}`);
+      for (const [, name] of code.matchAll(/(?:\bfrom|\bimport)\s*"\.\/([^"]+\.js)"/g)) wanted.add(`/${assets}/${name}`);
       if (!scripts.has(path) || code.length > inlineBytes || /<\/script|import\.meta/i.test(code)) continue;
-      const inline = code.replace(/(["'`])\.\/([^"'`]+\.js)\1/g, '$1/_astro/$2$1');
+      const inline = code.replace(/(["'`])\.\/([^"'`]+\.js)\1/g, `$1/${assets}/$2$1`);
       html = html.replace(`<script type="module" src="${path}"></script>`, () => `<script type="module">${inline}</script>`);
     }
     const links = [...wanted].filter(path => !scripts.has(path)).map(path => `<link rel="modulepreload" href="${path}">`);
@@ -57,7 +58,7 @@ async function flattenScripts(dir) {
 
 export default defineConfig({
   // Cloudflare Pages serves contact.html at /contact and contact/index.html at /contact/.
-  build: { format: 'file', inlineStylesheets: 'always' },
+  build: { format: 'file', inlineStylesheets: 'always', assets },
   devToolbar: { enabled: false },
   vite: {
     environments: {
