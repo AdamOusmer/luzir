@@ -1,3 +1,4 @@
+import { jumpTo, scrollEnd, scrollTop, topOf } from '../../layouts/page';
 import { scroller } from '../../layouts/scroll';
 import { breathe } from '../travel/stage';
 import { decodeArtwork, snapshot } from './snapshot';
@@ -99,7 +100,7 @@ export async function mountFinale(footer: HTMLElement) {
   function capture(attempt = 1) {
     capturing = true;
     setTimeout(() => requestAnimationFrame(async () => {
-      const past = Math.max(0, -footer.getBoundingClientRect().top - height);
+      const past = Math.max(0, -topOf(footer) - height);
       const drawnWidth = width, loading = scene;
       const { picture, complete } = snapshot(canvas, main, past, artwork);
       // On phones, reading the copy before the graphics chip finishes it holds up the scroll.
@@ -130,7 +131,7 @@ export async function mountFinale(footer: HTMLElement) {
     frame = 0;
     if (!visible || !width || gl!.isContextLost()) return;
     const interval = last ? now - last : 0;
-    const { top, height: length } = footer.getBoundingClientRect();
+    const top = topOf(footer), length = footer.offsetHeight;
     const target = reduced.matches ? 1 : clamp(-top / Math.max(1, length - height));
     const previous = shown;
     const dt = Math.min(.1, interval / 1000);
@@ -173,7 +174,7 @@ export async function mountFinale(footer: HTMLElement) {
 
   function jump(top: number) {
     if (scroller) scroller.scrollTo(top, { immediate: true });
-    else scrollTo({ top, behavior: 'instant' });
+    else jumpTo(top);
   }
 
   await breathe();
@@ -200,12 +201,12 @@ export async function mountFinale(footer: HTMLElement) {
     ];
   }, { passive: true });
   footer.addEventListener('focusin', () => {
-    if (!detonated) jump(document.documentElement.scrollHeight - innerHeight);
+    if (!detonated) jump(scrollEnd());
   });
   // The pinned scene counts as on screen, so the browser will not reveal it.
   for (const type of ['focusin', 'input']) main.addEventListener(type, () => {
-    const { top } = footer.getBoundingClientRect();
-    if (!reduced.matches && top < 0) jump(scrollY + top);
+    const top = topOf(footer);
+    if (!reduced.matches && top < 0) jump(scrollTop() + top);
   });
   function waitForContext() {
     clearTimeout(lossTimer);

@@ -35,7 +35,7 @@ const eye = (x: number, y: number, w: number, h: number, turn: number) =>
 <style>
   .aurora {
     position: absolute;
-    inset: 0;
+    inset: calc(-1 * var(--above)) 0 calc(-1 * var(--under));
     background:
       radial-gradient(ellipse 34% 30% at 28% 78%, #7a603c80, transparent),
       radial-gradient(ellipse 34% 34% at 64% 74%, #2f735f99, transparent), #18181b;
@@ -45,7 +45,7 @@ const eye = (x: number, y: number, w: number, h: number, turn: number) =>
     --u: min(47svh, 84vw);
     position: absolute;
     left: 50%;
-    bottom: 8.5svh;
+    bottom: calc(8.5svh + var(--under));
     width: var(--u);
     height: calc(var(--u) * .8);
     margin-left: calc(var(--u) * -.5);

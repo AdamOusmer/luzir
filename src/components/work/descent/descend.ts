@@ -1,6 +1,7 @@
 import { ready } from '../../creatures/jellyfish/gl';
 import { createScene } from '../../creatures/jellyfish/scene';
 import { createSwimmer } from '../../creatures/jellyfish/swim';
+import { jumpTo, scrollTop, topOf } from '../../../layouts/page';
 import { scroller } from '../../../layouts/scroll';
 import { ramp } from '../../journey';
 import { paint } from '../../paint';
@@ -69,11 +70,11 @@ export async function descend(stage: HTMLElement) {
   function measure() {
     width = stage.clientWidth || innerWidth || 1;
     height = stage.offsetHeight || innerHeight || 1;
-    origin = stage.parentElement!.getBoundingClientRect().top + scrollY;
-    step = stops[0].getBoundingClientRect().top + scrollY - origin;
+    origin = topOf(stage.parentElement!) + scrollTop();
+    step = topOf(stops[0]) + scrollTop() - origin;
   }
   measure();
-  const position = () => ((scroller?.targetScroll ?? scrollY) - origin) / step;
+  const position = () => ((scroller?.targetScroll ?? scrollTop()) - origin) / step;
   const route = createStops(position(), last);
   let current = route.current;
   const glide = createGlide(current);
@@ -126,8 +127,8 @@ export async function descend(stage: HTMLElement) {
   function render(now: number) {
     frame = 0;
     // The footer swallows this scene, then covers it completely.
-    const ending = footer?.getBoundingClientRect().top ?? 0;
-    const covered = !reduced.matches && ending < -1.8 * height;
+    const ending = footer ? topOf(footer) : 0;
+    const covered = !reduced.matches && ending < -1.8 * step;
     if (!showing || covered || document.hidden) { before = 0; return; }
     // The footer copies both canvases as it arrives, and one not drawn in that very frame reads as blank.
     const arriving = ending < 0;
@@ -216,9 +217,9 @@ export async function descend(stage: HTMLElement) {
 
   panels.forEach(({ view }, index) => view.addEventListener('focusin', event => {
     if (root.dataset.descent !== 'on' || !(event.target as Element).matches(':focus-visible')) return;
-    const top = index ? stops[index - 1].getBoundingClientRect().top + scrollY : origin;
-    if (Math.abs(scrollY - top) < step * .3) return;
+    const top = index ? topOf(stops[index - 1]) + scrollTop() : origin;
+    if (Math.abs(scrollTop() - top) < step * .3) return;
     if (scroller) scroller.scrollTo(top, { duration: 1.4 });
-    else scrollTo(0, top);
+    else jumpTo(top);
   }));
 }

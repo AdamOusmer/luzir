@@ -52,8 +52,8 @@ import { stopAt } from '../components/work/timing';
 
 <style>
   @view-transition { navigation: auto; }
-  :global(body) { background: #150810; }
-  .work { --edge: max(20px, 5vw); --foot: clamp(72px, 10svh, 96px); --behind-bar: 0px; color: white; }
+  :global(html) { --backdrop: #150810; }
+  .work { --edge: max(20px, 5vw); --foot: clamp(72px, 10svh, 96px); --behind-bar: 0px; --behind-clock: 0px; padding-top: var(--above); color: white; }
   canvas, .track { display: none; }
   .view { position: relative; min-height: 100svh; overflow: clip; }
   h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 400; }
@@ -71,7 +71,7 @@ import { stopAt } from '../components/work/timing';
   }
   .preview {
     position: absolute;
-    top: calc(var(--middle) - var(--wide) * .328);
+    top: calc(var(--behind-clock) + var(--middle) - var(--wide) * .328);
     right: var(--edge);
     width: var(--wide);
     aspect-ratio: 1440 / 945;
@@ -91,7 +91,7 @@ import { stopAt } from '../components/work/timing';
   article .words {
     position: absolute;
     left: var(--edge);
-    top: 0;
+    top: var(--behind-clock);
     height: calc(var(--middle) * 2);
     width: calc(100vw - var(--wide) - 2 * var(--edge) - 3vw);
     display: flex;
@@ -125,31 +125,32 @@ import { stopAt } from '../components/work/timing';
   .index a:focus-visible { outline: 2px solid white; outline-offset: 4px; border-radius: 4px; }
 
   :global(html[data-descent='on']) {
+    .work { --step: calc(var(--screen) - var(--above) - var(--under)); padding-top: 0; }
     canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .stage { --behind-bar: calc(100lvh - 100svh); position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; overflow: clip; isolation: isolate; }
+    .stage { --behind-clock: var(--above); --behind-bar: calc(var(--screen) - var(--above) - 100svh); position: sticky; top: calc(-1 * var(--above)); height: var(--screen); margin-bottom: calc(-1 * var(--screen)); overflow: clip; isolation: isolate; }
     .view { position: static; min-height: 0; overflow: visible; }
     .view:not(.here) :is(.words, .preview):not([style*='transform']) { visibility: hidden; }
     .view :is(.words, .preview) { z-index: 3; }
     .view:not(.here) :is(.words, .preview) { pointer-events: none; }
     .view:not(.here) :global(.cluster *) { animation-play-state: paused; }
     .index { position: absolute; inset: auto 0 var(--behind-bar); z-index: 4; }
-    .track { display: block; position: relative; height: calc((var(--length) + 1) * 100lvh); pointer-events: none; }
-    .stop { position: absolute; top: calc(var(--at) * 100lvh); }
+    .track { display: block; position: relative; height: calc(var(--length) * var(--step) + var(--screen)); pointer-events: none; }
+    .stop { position: absolute; top: calc(var(--at) * var(--step)); }
     .stop:focus { outline: none; }
   }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     :global(html[data-descent='on']) {
-      .work { --after: calc(100lvh + var(--footer-clearance)); margin-bottom: calc(-1 * var(--after)); }
-      .track { height: calc((var(--length) + 1) * 100lvh + var(--after)); }
+      .work { --after: calc(var(--screen) + var(--footer-clearance)); margin-bottom: calc(-1 * var(--after)); }
+      .track { height: calc(var(--length) * var(--step) + var(--screen) + var(--after)); }
     }
   }
 
   @media (max-aspect-ratio: 1/1) {
     h1 { font-size: 25vw; bottom: calc(var(--behind-bar) + var(--foot) + 12svh); }
     article { --wide: min(calc(100vw - 2 * var(--edge)), 62svh); }
-    .preview { top: 14svh; right: calc(50vw - var(--wide) / 2); }
+    .preview { top: calc(var(--behind-clock) + 14svh); right: calc(50vw - var(--wide) / 2); }
     article .words {
-      top: calc(14svh + var(--wide) * .656 + 3.5svh);
+      top: calc(var(--behind-clock) + 14svh + var(--wide) * .656 + 3.5svh);
       left: calc(50vw - var(--wide) / 2);
       width: var(--wide);
       height: auto;

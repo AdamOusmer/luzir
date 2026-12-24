@@ -1,4 +1,5 @@
 import { buildDisplacementMap, isChromium } from '@liquidglassjs/core';
+import { scrollEnd, scrollTop } from '../layouts/page';
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 function smooth(v: number) {
@@ -8,14 +9,17 @@ function smooth(v: number) {
 
 export function setupNav(nav: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const touch = matchMedia('(pointer: coarse)');
   const bridge = nav.querySelector<SVGPathElement>('.join path')!;
   const home = nav.querySelector<HTMLAnchorElement>('.home')!;
   const reveal = nav.querySelector<HTMLButtonElement>('.reveal')!;
   const links = nav.querySelectorAll<HTMLElement>('a, button[aria-haspopup]');
   const labels = Array.from(links).slice(1).map(element => ({ element, travel: 0 }));
   let width = 0, height = 0, lift = 0, logoTravel = 0;
+  // Without a frame to melt into, the folded menu stays a bubble.
+  let framed = !touch.matches;
   let expanded = false;
-  let anchor = Math.max(0, scrollY);
+  let anchor = Math.max(0, scrollTop());
   let docked = anchor >= 28 && !reduced.matches;
   let position = Number(docked);
   let target = position;
@@ -30,9 +34,9 @@ export function setupNav(nav: HTMLElement) {
     // Scroll holds the bubble briefly. Direct interaction overlaps the
     // release and expansion so the links come back in one movement.
     const fold = direct ? smooth((t-.15)/.65) : smooth((t-.065)/.385);
-    const rise = direct ? smooth((t-.25)/.75) : smooth((t-.54)/.42);
-    const join = direct ? smooth((t-.69)/.31) : smooth((t-.77)/.23);
-    const merge = direct ? smooth((t-.69)/.31) : smooth((t-.80)/.17);
+    const rise = !framed ? 0 : direct ? smooth((t-.25)/.75) : smooth((t-.54)/.42);
+    const join = !framed ? 0 : direct ? smooth((t-.69)/.31) : smooth((t-.77)/.23);
+    const merge = !framed ? 0 : direct ? smooth((t-.69)/.31) : smooth((t-.80)/.17);
     const centre = width/2;
     const r = height/2;
     const half = centre - (centre-r)*fold + (30-r)*join;
@@ -87,7 +91,7 @@ export function setupNav(nav: HTMLElement) {
   }
 
   function sealGlass() {
-    nav.classList.toggle('sealed', !frame && docked && !expanded && position === 1);
+    nav.classList.toggle('sealed', framed && !frame && docked && !expanded && position === 1);
   }
 
   function resize() {
@@ -176,11 +180,11 @@ export function setupNav(nav: HTMLElement) {
   // Track distance from the last turning point so tiny trackpad
   // corrections do not repeatedly open and close the navigation.
   // Avoid forcing layout after the scene has written its scroll transforms.
-  let pageHeight = document.documentElement.scrollHeight;
-  const bounds = new ResizeObserver(() => { pageHeight = document.documentElement.scrollHeight; });
-  bounds.observe(document.body);
+  let end = scrollEnd();
+  const bounds = new ResizeObserver(() => { end = scrollEnd(); });
+  bounds.observe(document.querySelector('main')!);
   function scroll() {
-    const y = Math.max(0, Math.min(scrollY, pageHeight - innerHeight));
+    const y = Math.max(0, Math.min(scrollTop(), end));
     if (docked) {
       anchor = Math.max(anchor, y);
       if (y > 0 && anchor-y < 8) return;
@@ -192,11 +196,15 @@ export function setupNav(nav: HTMLElement) {
     setDirection(!docked);
   }
   function motion() {
-    anchor = Math.max(0, scrollY);
+    anchor = Math.max(0, scrollTop());
     docked = !reduced.matches && anchor >= 28;
     expanded = false;
     update('snap');
   }
+  touch.addEventListener('change', () => {
+    framed = !touch.matches;
+    update('snap');
+  }, options);
   const size = new ResizeObserver(resize);
   size.observe(nav);
   update('snap');

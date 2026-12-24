@@ -10,14 +10,14 @@ import './pearl-wave.css';
   section {
     position: relative;
     display: grid;
-    grid-auto-rows: 100lvh;
+    grid-auto-rows: var(--screen);
     align-items: center;
     padding-inline: 9vw;
     color: white;
   }
   /* Scrolls with About, then its last line rests under the incoming footer. */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    section { position: sticky; top: var(--work-top, 0px); }
+    section { position: sticky; top: calc(var(--work-top, 0px) - var(--above)); }
   }
   @media (prefers-reduced-motion: reduce), (scripting: none) {
     section { background: linear-gradient(60deg, #401527, #102c36); }

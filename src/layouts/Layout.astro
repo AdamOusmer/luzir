@@ -21,6 +21,12 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // In Safari on iPhones the page fills the whole screen, behind the clock and the bar.
+      if (/iPhone.* Version\/\S+ Mobile\/\S+ Safari\/\S+$/.test(navigator.userAgent) && CSS.supports('animation-timeline', 'scroll()')) {
+        document.documentElement.dataset.full = '';
+      }
+    </script>
     <IntroGate />
     <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={studio} as="font" type="font/woff2" crossorigin />
@@ -33,12 +39,18 @@ const { title, description } = Astro.props;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
   </head>
-  <body id="top">
+  <body>
+    <script is:inline>
+      // Start below the margin that edges.ts explains, before the first paint.
+      if ('full' in document.documentElement.dataset) {
+        scrollTo(0, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--above')) || 0);
+      }
+    </script>
     <Loader />
     <Travel />
     <slot name="skip" />
     <StudioNav />
-    <main>
+    <main id="top">
       <slot />
     </main>
     <slot name="footer"><StudioFooter /></slot>
@@ -47,13 +59,19 @@ const { title, description } = Astro.props;
     <Reveal />
     <script>
       import { setupScrolling } from './scroll';
+      import { setupEdges } from './edges';
       setupScrolling();
+      setupEdges();
     </script>
   </body>
 </html>
 
 <style>
   html {
+    --screen: 100lvh;
+    --above: 0px;
+    --under: 0px;
+    --backdrop: #121112;
     --studio-white: #fff;
     --footer-clearance: clamp(120px, 28svh, 320px);
     --frame-radius: 10px;
@@ -73,11 +91,33 @@ const { title, description } = Astro.props;
   }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     /* Extend sticky bounds without pushing the footer down. */
-    main { margin-bottom: -100lvh; isolation: isolate; }
-    main::after { height: calc(100lvh + var(--footer-clearance)); }
+    main { margin-bottom: calc(-1 * var(--screen)); isolation: isolate; }
+    main::after { height: calc(var(--screen) + var(--footer-clearance)); }
   }
   body {
     margin: 0;
-    background: #121112;
+    background: var(--backdrop);
+  }
+</style>
+
+<style is:global>
+  /* Registered, so that scripts read them in pixels. */
+  @property --above { syntax: '<length>'; inherits: true; initial-value: 0px; }
+  @property --screen { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+  [id] { scroll-margin-top: calc(-1 * var(--above)); }
+
+  /* Safari hides what lies behind the clock and its bar in two cases. It cuts fixed and sticky layers at the window's
+     edge, unless an ancestor has its own layer: hence will-change. And it paints a flat colour there when a fixed or
+     sticky layer at that edge is about as tall as the window: hence scenes that are taller. */
+  @media (orientation: portrait) {
+    html[data-full] {
+      --above: 72px;
+      --under: calc(100lvh - 100svh + 60px);
+      --screen: calc(var(--above) + 100svh + var(--under));
+      min-height: calc(var(--above) + var(--screen));
+      body { background: #210e18; will-change: opacity; }
+      main { background: var(--backdrop); isolation: isolate; }
+    }
   }
 </style>

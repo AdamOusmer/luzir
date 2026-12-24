@@ -22,12 +22,11 @@ import StudioIntro from './StudioIntro.astro';
   .dive { position: relative; --travel: 114svh; }
   .descent { height: var(--travel); pointer-events: none; }
   .dive:has(.viewport > :global(.ocean)) { --travel: 240svh; }
-  #studio { position: absolute; top: var(--travel); height: 100lvh; width: 1px; pointer-events: none; }
+  #studio { position: absolute; top: var(--travel); height: var(--screen); width: 1px; pointer-events: none; }
   .viewport {
     position: sticky;
-    top: 0;
-    /* The large viewport stays the same while mobile browser bars slide. */
-    height: 100lvh;
+    top: calc(-1 * var(--above));
+    height: var(--screen);
     display: grid;
     isolation: isolate;
     overflow: hidden;
@@ -38,7 +37,7 @@ import StudioIntro from './StudioIntro.astro';
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     .dive {
       /* The layout supplies the clearance. Extend the sticky track through it. */
-      --overlap: calc(100lvh + var(--footer-clearance));
+      --overlap: calc(var(--screen) + var(--footer-clearance));
       margin-bottom: calc(-1 * var(--overlap));
     }
     .dive::after {
@@ -52,13 +51,14 @@ import StudioIntro from './StudioIntro.astro';
     .descent { display: none; }
     #studio { top: 100svh; }
     .viewport { position: relative; height: auto; }
-    .viewport > :global(.hero-background) { height: 100svh; }
+    .viewport > :global(.hero-background) { height: calc(var(--above) + 100svh); }
     .viewport > :global(.ocean), .viewport > :global(section) { grid-row: 2; }
   }
 </style>
 
 <script>
   import { waterStart, surfaceEnd } from './scene';
+  import { scrollTop, topOf } from '../layouts/page';
   import { scroller } from '../layouts/scroll';
   import { journey } from './journey';
   import { paint } from './paint';
@@ -72,7 +72,7 @@ import StudioIntro from './StudioIntro.astro';
     event.preventDefault();
     // The studio anchor ends the sticky scene, before the vitrine.
     const target = link.hash === '#top' ? 0 : start + distance;
-    const fraction = Math.min(1, Math.abs(target - scrollY) / Math.max(1, distance));
+    const fraction = Math.min(1, Math.abs(target - scrollTop()) / Math.max(1, distance));
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     scroller.scrollTo(target, {
       duration: 2.3 * Math.sqrt(fraction),
@@ -98,7 +98,7 @@ import StudioIntro from './StudioIntro.astro';
   let height = 0;
   let lastExit = -1;
   function update() {
-    const scroll = scrollY;
+    const scroll = scrollTop();
     const value = distance > 0 ? Math.min(1, Math.max(0, (scroll - start) / distance)) : 0;
     // About moves at the same speed as the incoming section.
     const past = Math.max(0, scroll - start - distance);
@@ -127,13 +127,12 @@ import StudioIntro from './StudioIntro.astro';
   }
   window.addEventListener('scroll', update, { passive: true });
   const resize = new ResizeObserver(() => {
-    const bounds = dive.getBoundingClientRect();
-    start = scrollY + bounds.top;
+    start = scrollTop() + topOf(dive);
     distance = descent.offsetHeight;
     height = viewport.offsetHeight;
     motion.measure();
     // On short screens show the end before holding the section in place.
-    work.style.setProperty('--work-top', `min(0px, 100lvh - ${work.offsetHeight}px)`);
+    work.style.setProperty('--work-top', `min(0px, var(--screen) - ${work.offsetHeight}px)`);
     update();
   });
   resize.observe(dive);

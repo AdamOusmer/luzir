@@ -120,6 +120,7 @@
 </style>
 
 <script>
+  import { scrollTop } from '../../layouts/page';
   const phraseHoldMs = 2600;
   const fadeMs = 380;
   const phrases = [['make', 'light dance'], ['build', 'new worlds'], ['bring', 'ideas to life']];
@@ -130,7 +131,7 @@
       const verb = this.querySelector('b')!;
       const ending = this.querySelector('em span')!;
       const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-      let first = !reduced.matches && scrollY === 0;
+      let first = !reduced.matches && scrollTop() === 0;
       let index = 0;
       let timer = 0;
 
