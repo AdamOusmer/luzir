@@ -56,7 +56,7 @@ const { Body, lead, facts, link } = cases[project.slug];
 </Layout>
 
 <style>
-  :global(body) { background: #210e18; }
+  :global(html) { --backdrop: #210e18; }
   .story {
     position: relative;
     padding: clamp(72px, 15svh, 170px) max(20px, 5vw) clamp(110px, 24svh, 260px);
@@ -66,7 +66,7 @@ const { Body, lead, facts, link } = cases[project.slug];
   }
   /* The poster stays put while the story slides over it. */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .opening { position: sticky; top: 0; }
+    .opening { position: sticky; top: calc(-1 * var(--above)); }
     .story {
       border-radius: calc(var(--frame-radius) + var(--frame-width)) calc(var(--frame-radius) + var(--frame-width)) 0 0;
       corner-shape: var(--frame-shape, round);
@@ -87,7 +87,7 @@ const { Body, lead, facts, link } = cases[project.slug];
   a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
   a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 480px) {
-    .next { position: sticky; top: 0; }
+    .next { position: sticky; top: calc(-1 * var(--above)); }
   }
   @media (max-aspect-ratio: 1/1), (max-width: 700px) {
     .story { padding-inline: 8vw; }

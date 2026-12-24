@@ -1,3 +1,4 @@
+import { scrollTop } from '../../layouts/page';
 import { dimStart, frameBudget, surfaceEnd } from '../scene';
 import { quality, onQuality } from '../quality';
 import { compiled, link } from '../rest';
@@ -104,7 +105,7 @@ export async function illuminate(canvas: HTMLCanvasElement) {
     if (opening && !opened && !waiting) {
       opened = now;
       // A reload can restore a position below the hero.
-      opening = scrollY < innerHeight * .2;
+      opening = scrollTop() < innerHeight * .2;
       root.dataset.opening = opening ? 'lit' : 'done';
     }
     const light = waiting ? 0 : opening ? Math.min(1, (now - opened) / openingMs) : 1;

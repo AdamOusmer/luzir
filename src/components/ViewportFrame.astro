@@ -1,14 +1,38 @@
 <div class="frame" aria-hidden="true"></div>
+<div class="frame foot" aria-hidden="true"></div>
 
 <style>
+  /* Mobile browser bars would stretch a frame tied to both ends of the screen. The first
+     part keeps its size and runs past the bottom edge, which the second part draws. */
   .frame {
     position: fixed;
-    inset: var(--frame-width);
+    inset: var(--frame-width) var(--frame-width) auto;
+    height: 100lvh;
     z-index: 10;
     pointer-events: none;
-    /* A single contour avoids seams between separate edges and corners. */
-    border-radius: var(--frame-radius);
+    border-radius: var(--frame-radius) var(--frame-radius) 0 0;
     corner-shape: var(--frame-shape, round);
     box-shadow: 0 0 0 48px var(--studio-white);
+  }
+  .foot {
+    inset: auto var(--frame-width) var(--frame-width);
+    height: 48px;
+    border-radius: 0 0 var(--frame-radius) var(--frame-radius);
+    clip-path: inset(0 -48px -48px);
+  }
+  /* Phones and tablets have no frame. It stays in the page there for the animation below, which display: none would stop. */
+  @media (pointer: coarse) { .frame { visibility: hidden; } }
+  /* While its bar slides, Safari on iPhones reports the scroll position ten times a second, so scenes that
+     follow it move in steps. A page with a scroll-driven animation outside the compositor gets every frame.
+     This one changes nothing. Keep the longhands: Safari drops a timeline written inside the shorthand. */
+  @supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
+    .frame {
+      animation-name: every-frame;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes every-frame { from, to { z-index: 10; } }
   }
 </style>

@@ -1,3 +1,4 @@
+import { scrollTop } from '../../layouts/page';
 import { ramp } from '../journey';
 import { frameBudget } from '../scene';
 import { quality, onQuality } from '../quality';
@@ -199,7 +200,7 @@ export async function mountFlower(canvas, camera = { yaw:0, pitch:0 }) {
   const due = frameBudget(60);
   const active = () => !reduced.matches && document.hasFocus();
   function paint(now) {
-    const travel = reduced.matches ? 0 : Math.max(0,Math.min(1,scrollY/noteTop));
+    const travel = reduced.matches ? 0 : Math.max(0,Math.min(1,scrollTop()/noteTop));
     if (!due(now,travel,!last)) {
       if (active()) frame = requestAnimationFrame(paint);
       return;
@@ -259,16 +260,16 @@ export async function mountFlower(canvas, camera = { yaw:0, pitch:0 }) {
     sync();
   });
   function checkForm() {
-    const hidden = (compact.matches || reduced.matches) && scrollY >= noteTop*(reduced.matches ? .56 : .83);
+    const hidden = (compact.matches || reduced.matches) && scrollTop() >= noteTop*(reduced.matches ? .56 : .83);
     if (hidden === hiddenByForm) return;
     hiddenByForm = hidden;
     sync();
   }
-  window.addEventListener('scroll',checkForm,{passive:true});
+  window.addEventListener('scroll', checkForm, { passive: true });
   new ResizeObserver(() => {
     noteTop = Math.max(1,note.offsetTop);
     checkForm();
-  }).observe(document.body);
+  }).observe(note.parentElement);
   checkForm();
   compact.addEventListener('change',sync);
   onQuality(sync);

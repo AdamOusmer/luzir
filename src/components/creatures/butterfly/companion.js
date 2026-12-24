@@ -1,3 +1,4 @@
+import { scrollTop } from '../../../layouts/page';
 import { ramp } from '../../journey';
 import { frameBudget } from '../../scene';
 import { quality, onQuality } from '../../quality';
@@ -54,7 +55,8 @@ export async function mountCompanion(canvas, flower) {
   const due = frameBudget(60);
   let noteTop = note.offsetTop;
   let sceneHeight = canvas.parentElement.clientHeight;
-  const travelled = () => Math.min(1,scrollY/Math.max(1,noteTop));
+  let canvasTop = canvas.offsetTop;
+  const travelled = () => Math.min(1,scrollTop()/Math.max(1,noteTop));
 
   async function populate() {
     const current = ++attempt;
@@ -86,7 +88,7 @@ export async function mountCompanion(canvas, flower) {
   function send({ butterfly, size }, { x, y }) {
     const unit = 2*halfHeight(size)/canvas.clientHeight;
     const across = (x-canvas.clientWidth/2)*unit;
-    const up = (canvas.clientHeight/2-y)*unit;
+    const up = (canvas.clientHeight/2-(y-canvasTop))*unit;
     // Lies on the plane that faces the tilted camera.
     butterfly.flight.steer(across,up*Math.cos(pitch),-up*Math.sin(pitch));
   }
@@ -139,6 +141,7 @@ export async function mountCompanion(canvas, flower) {
   function fit() {
     noteTop = note.offsetTop;
     sceneHeight = canvas.parentElement.clientHeight;
+    canvasTop = canvas.offsetTop;
     cancelAnimationFrame(frame);
     frame = last = 0;
     const { clientWidth:width, clientHeight:height } = canvas;
@@ -157,7 +160,7 @@ export async function mountCompanion(canvas, flower) {
     schedule();
   }
 
-  window.addEventListener('scroll',schedule,{ passive:true });
+  window.addEventListener('scroll', schedule, { passive: true });
   onQuality(fit);
   reduced.addEventListener('change',refresh);
   document.addEventListener('visibilitychange',refresh);

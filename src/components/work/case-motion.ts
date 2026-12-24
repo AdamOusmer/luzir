@@ -1,3 +1,4 @@
+import { hiddenAbove, scrollTop } from '../../layouts/page';
 import { ramp } from '../journey';
 import { calm, setLive, whileSeen } from './liveness';
 import { look, pointer } from './gaze';
@@ -12,16 +13,17 @@ export function caseMotion(root: HTMLElement) {
     enter: 0, rise: 0,
     lastEnter: NaN, lastFigure: NaN, lastRun: NaN,
   }));
-  let height = 0, storyTop = 0, lastRecede = NaN;
+  let height = 0, above = 0, storyTop = 0, lastRecede = NaN;
 
   // Untransformed positions, so an entrance never feeds back into its own progress.
   function pageTop(element: HTMLElement) {
     let top = 0;
     for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop;
-    return top;
+    return top - above;
   }
   function measure() {
     height = innerHeight;
+    above = hiddenAbove();
     storyTop = pageTop(story);
     for (const section of sections) {
       section.enter = pageTop(section.text);
@@ -42,14 +44,14 @@ export function caseMotion(root: HTMLElement) {
       }
       return;
     }
-    const covered = 1 - (storyTop - scrollY) / height;
+    const covered = 1 - (storyTop - scrollTop()) / height;
     const recede = ramp(covered);
     if (recede !== lastRecede) {
       lastRecede = recede;
       cover.style.setProperty('--recede', String(recede));
     }
     setLive(cover, covered < 1);
-    const through = (top: number, from: number, to: number) => ramp((scrollY + height - top) / height, from, to);
+    const through = (top: number, from: number, to: number) => ramp((scrollTop() + height - top) / height, from, to);
     for (const section of sections) {
       const enter = through(section.enter, .04, .26);
       if (enter !== section.lastEnter) {
@@ -64,7 +66,7 @@ export function caseMotion(root: HTMLElement) {
         }
       }
       if (section.run) {
-        const run = Math.min(1, Math.max(0, (scrollY + height * .8 - section.rise) / (height * .45)));
+        const run = Math.min(1, Math.max(0, (scrollTop() + height * .8 - section.rise) / (height * .45)));
         if (run !== section.lastRun) {
           section.lastRun = run;
           section.run.style.setProperty('--run', String(run));

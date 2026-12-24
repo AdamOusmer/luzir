@@ -1,3 +1,5 @@
+import { jumpTo, scrollEnd, scrollTop, topOf } from './page';
+
 export interface ScrollOptions {
   /** Seconds. Without it, the page keeps closing a share of the remaining distance. */
   duration?: number;
@@ -35,11 +37,11 @@ export function nativeScroller(): NativeScroller {
 
   function scrollTo(target: HTMLElement | number, { duration, easing = settle, immediate, onComplete }: ScrollOptions = {}) {
     stop();
-    const wanted = typeof target === 'number' ? target : target.getBoundingClientRect().top + scrollY;
-    const to = Math.max(0, Math.min(wanted, document.documentElement.scrollHeight - innerHeight));
-    const from = scrollY;
+    const wanted = typeof target === 'number' ? target : topOf(target) + scrollTop();
+    const to = Math.max(0, Math.min(wanted, scrollEnd()));
+    const from = scrollTop();
     if (immediate || Math.abs(to - from) < nearPx) {
-      window.scrollTo({ top: to, behavior: 'instant' });
+      jumpTo(to);
       onComplete?.();
       return;
     }
@@ -55,7 +57,7 @@ export function nativeScroller(): NativeScroller {
         value = to + (value - to) * Math.exp(-pull * 60 * dt);
         if (Math.abs(to - value) < nearPx) value = to;
       }
-      window.scrollTo({ top: value, behavior: 'instant' });
+      jumpTo(value);
       if (value !== to) {
         frame = requestAnimationFrame(step);
         return;
@@ -70,7 +72,7 @@ export function nativeScroller(): NativeScroller {
   }
 
   return {
-    get targetScroll() { return scrollY; },
+    get targetScroll() { return scrollTop(); },
     get jumping() { return frame !== 0; },
     scrollTo,
     destroy: stop,

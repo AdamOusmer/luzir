@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { nativeScroller } from '../src/layouts/native-scroll.ts';
 
 const names = ['window', 'document', 'scrollY', 'innerHeight', 'performance', 'requestAnimationFrame',
-  'cancelAnimationFrame', 'addEventListener', 'removeEventListener'];
+  'cancelAnimationFrame', 'addEventListener', 'removeEventListener', 'innerWidth', 'getComputedStyle'];
 const originals = names.map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
 let page;
 
@@ -14,6 +14,8 @@ beforeEach(() => {
     document: { documentElement: { scrollHeight: 5000 } },
     scrollY: 0,
     innerHeight: 1000,
+    innerWidth: 1600,
+    getComputedStyle: () => ({ getPropertyValue: name => page.lengths?.[name] ?? '' }),
     performance: { now: () => page.now },
     requestAnimationFrame: step => { page.next = step; return 1; },
     cancelAnimationFrame: () => { page.next = undefined; },
@@ -90,4 +92,18 @@ test('a jump reports that it is under way until it lands', () => {
   assert.equal(scroller.jumping, true);
   run(1000);
   assert.equal(scroller.jumping, false);
+});
+
+test('a page that begins behind the clock rests, jumps and ends at its own edges', () => {
+  Object.assign(globalThis, { innerWidth: 393, innerHeight: 735, scrollY: 72 });
+  page.lengths = { '--above': '72px', '--screen': '867px' };
+  const scroller = nativeScroller();
+  assert.equal(scroller.targetScroll, 0);
+  scroller.scrollTo({ getBoundingClientRect: () => ({ top: 500 }) }, { duration: .5 });
+  run(1000);
+  assert.equal(scrollY, 644);
+  scroller.scrollTo(9000, { immediate: true });
+  assert.equal(scrollY, 5000 - 867 + 72);
+  scroller.scrollTo(-50, { immediate: true });
+  assert.equal(scrollY, 72);
 });

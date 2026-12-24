@@ -10,9 +10,9 @@ import still from './poppy.webp?url';
   <canvas class="companion"></canvas>
 </div>
 <style>
-  .garden { position:absolute; inset:0 0 auto; height:100svh; isolation:isolate; }
+  .garden { position:absolute; inset:var(--above) 0 auto; height:100svh; isolation:isolate; }
   canvas, img { position:absolute; inset:0; width:100%; height:100%; }
-  .companion { bottom:auto; height:100lvh; }
+  .companion { inset:calc(-1 * var(--above)) 0 auto; height:var(--screen); }
   .companion:not(:global(.ready)) { visibility:hidden; }
   .companion:global(.ready) { animation:arrive 1.2s ease-out; }
   @keyframes arrive { from { opacity:0; } }

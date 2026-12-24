@@ -56,16 +56,17 @@ import { email } from '../components/studio';
   </section>
 </Layout>
 <style>
-  :global(body) { color:white; background:#210e18; --edge:clamp(20px,3.4vw,64px); }
+  :global(html) { --backdrop:#210e18; }
+  :global(body) { color:white; --edge:clamp(20px,3.4vw,64px); }
   a { color:inherit; text-decoration:none; }
   .skip { position:fixed; top:-5rem; left:1rem; z-index:9; }
   .skip:focus { top:1rem; background:black; padding:1rem; }
   .scene {
-    position:sticky; top:0; height:100lvh; margin-bottom:-100lvh;
+    position:sticky; top:calc(-1 * var(--above)); height:var(--screen); margin-bottom:calc(-1 * var(--screen));
     overflow:clip; pointer-events:none; isolation:isolate;
   }
   header {
-    position:absolute; inset:0 0 auto; height:100svh; color:white; text-align:center;
+    position:absolute; inset:var(--above) 0 auto; height:100svh; color:white; text-align:center;
     opacity:calc(1 - var(--exit,0));
   }
   header :global(aside) { pointer-events:auto; translate:0 calc(10svh * var(--exit,0)); }
@@ -83,8 +84,8 @@ import { email } from '../components/studio';
   }
   .travel { height:154svh; pointer-events:none; }
   section {
-    box-sizing:border-box; position:relative; min-height:100lvh;
-    display:grid; align-items:center; justify-items:end; padding:96px 10vw;
+    box-sizing:border-box; position:relative; min-height:var(--screen);
+    display:grid; align-items:center; justify-items:end; padding:calc(96px + var(--above)) 10vw calc(96px + var(--under));
   }
   .letter { width:min(40vw,40rem); }
   h2 {
@@ -109,7 +110,7 @@ import { email } from '../components/studio';
   svg { display:block; margin:auto; }
   #copy span { position:absolute; top:50%; left:100%; translate:0 -50%; white-space:nowrap; font:400 14px/1 var(--font-studio); color:white; }
   @media (prefers-reduced-motion:no-preference) and (scripting:enabled) {
-    section { position:sticky; top:var(--pin,0px); }
+    section { position:sticky; top:calc(var(--pin,0px) - var(--above)); }
   }
   label:not([hidden]) {
     display:block;
@@ -156,6 +157,7 @@ import { email } from '../components/studio';
   import { email } from '../components/studio';
   import { ramp } from '../components/journey';
   import { paint } from '../components/paint';
+  import { scrollTop, topOf } from '../layouts/page';
   import { scroller } from '../layouts/scroll';
 
   const form = document.querySelector<HTMLFormElement>('main form')!;
@@ -166,7 +168,7 @@ import { email } from '../components/studio';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let noteTop = note.offsetTop;
   function updateProgress() {
-    const turn = reduced.matches ? 0 : Math.min(1, Math.max(0, scrollY / noteTop));
+    const turn = reduced.matches ? 0 : Math.min(1, Math.max(0, scrollTop() / noteTop));
     scene.progress = turn;
     if (intro.inert !== (turn >= .42)) intro.inert = turn >= .42;
     paint(scene, '--exit', String(ramp(turn, 0, .42)));
@@ -176,11 +178,11 @@ import { email } from '../components/studio';
     paint(sheet, '--studio-progress', String(reduced.matches ? 1 : ramp(turn, .59, .91)));
   }
   reduced.addEventListener('change', updateProgress);
-  window.addEventListener('scroll', updateProgress, { passive:true });
-  new ResizeObserver(() => { noteTop = note.offsetTop; updateProgress(); }).observe(document.body);
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  new ResizeObserver(() => { noteTop = note.offsetTop; updateProgress(); }).observe(note.parentElement!);
   updateProgress();
   function measureSheet() {
-    paint(sheet, '--pin', `min(0px, 100lvh - ${sheet.offsetHeight}px)`);
+    paint(sheet, '--pin', `min(0px, var(--screen) - ${sheet.offsetHeight}px)`);
   }
   new ResizeObserver(measureSheet).observe(sheet);
   measureSheet();
@@ -188,7 +190,7 @@ import { email } from '../components/studio';
   const footer = document.getElementById('contact')!;
   for (const type of ['focusin', 'input']) form.addEventListener(type, event => {
     if (!(event.target instanceof HTMLElement) || !scroller) return;
-    if (footer.getBoundingClientRect().top < 0) {
+    if (topOf(footer) < 0) {
       const within = event.target.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
       scroller.scrollTo(note.offsetTop + Math.max(0, within - innerHeight/2), { immediate:true });
     }
